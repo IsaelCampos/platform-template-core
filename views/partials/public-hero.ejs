@@ -1,0 +1,17 @@
+<section class="hero" id="inicio">
+  <div class="hero-content">
+    <h1 class="hero-titulo"><%= cfg.site_subtitulo %></h1>
+    <p class="hero-desc"><%= cfg.site_descricao %></p>
+    <div class="hero-acoes">
+      <a href="#agendamentos" data-acao-visual="primario" class="btn-hero-prim">Agendar consulta <svg data-icone-acao class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="#sobre" data-acao-visual="secundario" class="btn-hero-sec">Saiba mais</a>
+    </div>
+  </div>
+  <div class="hero-imagem">
+    <% if(cfg.hero_foto){ %>
+      <img src="/uploads/<%= cfg.hero_foto %>" alt="Obra artística escolhida pelo profissional" class="hero-foto-prof">
+    <% } else { %>
+      <div class="hero-foto-placeholder"><%= (cfg.sobre_nome||'P').charAt(0) %></div>
+    <% } %>
+  </div>
+</section>

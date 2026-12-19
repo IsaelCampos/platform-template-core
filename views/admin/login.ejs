@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="login-body">
+
+  <div class="login-card">
+    <div class="login-logo">
+      <span aria-hidden="true"></span>
+      <h1>Painel Admin</h1>
+      <p>Faça login para continuar</p>
+    </div>
+
+    <% if (erro && erro.length > 0) { %>
+      <div class="alerta alerta-erro" role="alert"><%= erro %></div>
+    <% } %>
+
+    <% if (sucesso && sucesso.length) { %>
+      <div class="alerta alerta-sucesso" role="status"><%= sucesso %></div>
+    <% } %>
+    <form action="/admin/login" method="POST" class="login-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-grupo">
+        <label for="usuario">Usuário</label>
+        <input type="text" id="usuario" name="usuario"
+               required autocomplete="username" autofocus
+               placeholder="admin">
+      </div>
+      <div class="form-grupo">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha"
+               required autocomplete="current-password"
+               placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primario btn-full">
+        Entrar
+      </button>
+    </form>
+
+    <p class="login-link-pub">
+      <a href="/">Voltar ao blog público</a>
+    </p>
+  </div>
+
+</body>
+</html>

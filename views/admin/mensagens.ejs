@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+
+  <%- include('_nav', { activePage: 'mensagens' }) %>
+
+  <main id="admin-conteudo" class="admin-main" tabindex="-1">
+    <div class="admin-page-header">
+      <div>
+        <h1>Mensagens de contato</h1>
+        <p>Mensagens enviadas pelo formulário do blog</p>
+      </div>
+    </div>
+
+    <% if (sucesso && sucesso.length > 0) { %>
+      <div class="alerta alerta-sucesso" role="status"><%= sucesso %></div>
+    <% } %>
+    <% if (erro && erro.length > 0) { %>
+      <div class="alerta alerta-erro" role="alert"><%= erro %></div>
+    <% } %>
+
+    <% if (mensagens.length === 0) { %>
+      <div class="admin-vazio">
+        <p><svg aria-hidden="true" viewBox="0 0 24 24" class="icone-inline"><path d="M4 5h16v12H7l-3 3Z"/><path d="M8 9h8M8 13h5"/></svg> Nenhuma mensagem recebida ainda.</p>
+      </div>
+    <% } else { %>
+      <div class="mensagens-lista">
+        <% mensagens.forEach(msg => { %>
+          <div class="mensagem-card <%= msg.lida ? 'mensagem-lida' : 'mensagem-nova' %>">
+            <div class="mensagem-header">
+              <div class="mensagem-remetente">
+                <% if (!msg.lida) { %>
+                  <span class="badge-novo">NOVA</span>
+                <% } %>
+                <strong><%= msg.nome %></strong>
+                <a href="mailto:<%= msg.email %>" class="link-email"><%= msg.email %></a>
+              </div>
+              <div class="mensagem-data"><%= msg.dataFormatada %></div>
+            </div>
+
+            <div class="mensagem-corpo">
+              <p><%= msg.mensagem %></p>
+            </div>
+
+            <div class="mensagem-acoes">
+              <% if (!msg.lida) { %>
+                <form action="/admin/mensagens/lida/<%= msg.id %>" method="POST" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-sm btn-secundario">
+                    ✓ Marcar como lida
+                  </button>
+                </form>
+              <% } %>
+              <a href="mailto:<%= msg.email %>?subject=Re: Contato via Blog"
+                 class="btn btn-sm btn-primario">
+                ↩ Responder
+              </a>
+              <form action="/admin/mensagens/excluir/<%= msg.id %>" method="POST"
+                    style="display:inline"
+                    data-confirm="Excluir esta mensagem?"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-sm btn-perigo">Excluir</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acompanhamento da consulta</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/tema.css">
+</head>
+<body>
+  <main class="erro-pagina">
+    <h1>Acompanhamento da consulta</h1>
+    <p><%= mensagem %></p>
+    <% if (pagamento) { %><p><%= pagamento %></p><% } %>
+    <% if (revogacao) { %>
+      <form method="post" action="/consulta/status/<%= revogacao %>/whatsapp/revogar">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn-outline">Parar notificações pelo WhatsApp</button>
+      </form>
+    <% } else if (revogado) { %><p>Notificações pelo WhatsApp revogadas para esta consulta.</p><% } %>
+  </main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+.aparencia-config { margin-block:2rem; }
+.aparencia-config details label { display:block; margin-block:.75rem; }
+.aparencia-largura { max-inline-size:20rem; }
+.aparencia-previa {
+  --paper:var(--cream);
+  --section-rule:color-mix(in srgb,var(--on-paper) 50%,var(--paper));
+  --selecao:color-mix(in srgb,var(--on-paper) 7%,var(--paper));
+  color:var(--on-paper);
+  background:var(--paper);
+  font-family:var(--fonte);
+  font-weight:var(--peso-texto,400);
+  line-height:var(--altura-texto,1.5);
+  padding:clamp(10px,2vw,24px);
+  margin-block:1rem;
+  border:1px solid var(--section-rule);
+}
+.aparencia-previa-mobile { max-inline-size:320px; }
+.aparencia-previa .tipos-grid { margin:0; }
+.aparencia-previa legend { margin-bottom:.75em; }
+.aparencia-previa .lucide-icon {
+  width:1.15em; height:1.15em; fill:none; stroke:currentColor; stroke-width:2;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.aparencia-amostra-linha { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.aparencia-amostra-linha + .aparencia-amostra-linha { margin-top:16px; }
+.aparencia-previa [data-acao-visual] {
+  display:inline-flex; align-items:center; justify-content:center; gap:.5em;
+  min-height:44px; border:1px solid var(--acao-cor); padding:.55rem 1rem;
+  font:inherit; font-size:calc(var(--acao-tipo,.95rem) * var(--escala-texto,1));
+  font-weight:var(--peso-botao,700); color:var(--on-terra); background:var(--terra);
+  cursor:pointer;
+}
+.aparencia-previa [data-acao-visual="secundario"] { color:var(--acao-legivel); background:transparent; }
+.aparencia-previa [data-acao-visual]:disabled { opacity:.72; cursor:not-allowed; }
+.aparencia-previa [aria-busy="true"]:disabled { cursor:wait; }
+.aparencia-previa [data-tamanho-exemplo] { padding-block:var(--acao-vertical); }
+
+.aparencia-atalhos { display:flex; flex-wrap:wrap; gap:.25rem 1rem; margin-block:1rem; }
+.aparencia-atalhos a { display:inline-flex; align-items:center; min-height:44px; }
+.aparencia-grupo { border-top:1px solid var(--borda); padding:.75rem 0; }
+.aparencia-grupo > summary { cursor:pointer; padding:.5rem 0; font-weight:700; }
+.aparencia-grupo .aparencia-config { margin:1rem 0; }
+.aparencia-previa-estrutura iframe {
+  display:block; width:100%; height:clamp(300px,62vh,620px);
+  border:1px solid var(--borda); margin-block:1rem;
+}
+.aparencia-previa-estrutura iframe.aparencia-previa-mobile { width:min(100%,320px); }

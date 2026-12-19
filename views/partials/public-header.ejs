@@ -1,0 +1,19 @@
+<header class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="<%= prefixo %>#inicio" class="nav-logo"><%= cfg.site_nome %></a>
+    <nav class="nav-links" aria-label="Navegação principal">
+      <a href="<%= prefixo %>#inicio">Início</a><a href="<%= prefixo %>#sobre">Sobre</a>
+      <a href="<%= prefixo ? '/blog' : '#blog' %>">Blog</a><a href="<%= prefixo %>#agendamentos">Agendamentos</a>
+      <a href="<%= prefixo %>#contato">Contato</a>
+    </nav>
+    <a href="<%= prefixo %>#agendamentos" data-acao-visual="primario" class="btn-agendar">Agendar</a>
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menu principal" aria-expanded="false" aria-controls="navMobile">
+      <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+  <nav class="nav-mobile" id="navMobile" aria-label="Navegação móvel">
+    <a href="<%= prefixo %>#inicio">Início</a><a href="<%= prefixo %>#sobre">Sobre</a><a href="<%= prefixo ? '/blog' : '#blog' %>">Blog</a>
+    <a href="<%= prefixo %>#agendamentos">Agendamentos</a><a href="<%= prefixo %>#contato">Contato</a>
+    <a href="<%= prefixo %>#agendamentos" data-acao-visual="primario" class="btn-agendar-mobile">Agendar consulta</a>
+  </nav>
+</header>

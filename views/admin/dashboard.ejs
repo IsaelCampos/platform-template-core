@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+
+<%- include('_nav', { activePage: 'dashboard' }) %>
+
+<main id="admin-conteudo" class="admin-main" tabindex="-1">
+  <div class="admin-page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Bem-vindo de volta, <strong><%= adminUsuario %></strong>!</p>
+    </div>
+    <a href="/admin/artigos/novo" class="btn btn-primario">+ Novo Artigo</a>
+  </div>
+
+  <% if(sucesso && sucesso.length){ %><div class="alerta alerta-sucesso" role="status"><%= sucesso %></div><% } %>
+  <% if(erro && erro.length){ %><div class="alerta alerta-erro" role="alert"><%= erro %></div><% } %>
+
+  <!-- Estatísticas -->
+  <div class="stats-grid">
+    <div class="stat-card stat-azul">
+      <div class="stat-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></div>
+      <div class="stat-info">
+        <span class="stat-numero"><%= totalArtigos %></span>
+        <span class="stat-label">Artigos publicados</span>
+      </div>
+    </div>
+    <div class="stat-card stat-verde">
+      <div class="stat-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17 9 12l3 3 5-7 3 3"/><path d="M4 20h16"/></svg></div>
+      <div class="stat-info">
+        <span class="stat-numero"><%= totalViews %></span>
+        <span class="stat-label">Visualizações totais</span>
+      </div>
+    </div>
+    <div class="stat-card <%= agendPendentes > 0 ? 'stat-vermelho' : 'stat-laranja' %>">
+      <div class="stat-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+      <div class="stat-info">
+        <span class="stat-numero"><%= agendPendentes %></span>
+        <span class="stat-label">Agendamentos pendentes</span>
+      </div>
+    </div>
+    <div class="stat-card <%= msgNaoLidas > 0 ? 'stat-vermelho' : 'stat-cinza' %>">
+      <div class="stat-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H7l-3 3Z"/><path d="M8 9h8M8 13h5"/></svg></div>
+      <div class="stat-info">
+        <span class="stat-numero"><%= msgNaoLidas %></span>
+        <span class="stat-label">Mensagens não lidas</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ações rápidas -->
+  <div class="acoes-rapidas">
+    <a href="/admin/agendamentos" class="btn btn-primario">
+      Ver agendamentos
+      <% if(agendPendentes > 0){ %><span class="badge"><%= agendPendentes %></span><% } %>
+    </a>
+    <a href="/admin/mensagens" class="btn btn-secundario">
+      Mensagens
+      <% if(msgNaoLidas > 0){ %><span class="badge"><%= msgNaoLidas %></span><% } %>
+    </a>
+    <a href="/admin/estatisticas" class="btn btn-secundario">Estatísticas</a>
+    <a href="/admin/backups" class="btn btn-secundario">Backups</a>
+    <a href="/admin/configuracoes" class="btn btn-secundario">Configurações</a>
+  </div>
+
+  <!-- Últimos artigos -->
+  <% if(ultArt.length > 0){ %>
+  <div class="admin-secao">
+    <h2>Artigos recentes</h2>
+    <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Artigos recentes">
+    <table class="tabela">
+      <thead><tr><th scope="col">Título</th><th scope="col">Data</th><th scope="col">Views</th></tr></thead>
+      <tbody>
+        <% ultArt.forEach(a => { %>
+        <tr>
+          <td><%= a.titulo %></td>
+          <td class="texto-pequeno"><%= a.dataFormatada %></td>
+          <td class="text-center"><%= a.views %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    </div>
+    <a href="/admin/artigos" class="link-ver-todos">Ver todos os artigos →</a>
+  </div>
+  <% } %>
+
+  <!-- Últimos agendamentos -->
+  <% if(ultAgend.length > 0){ %>
+  <div class="admin-secao" style="margin-top:1.5rem">
+    <h2>Agendamentos recentes</h2>
+    <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Agendamentos recentes">
+    <table class="tabela">
+      <thead><tr><th scope="col">Paciente</th><th scope="col">Dia</th><th scope="col">Horário</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <% ultAgend.forEach(a => { %>
+        <tr>
+          <td><strong><%= a.nome %></strong></td>
+          <td><%= a.dataFmt || a.data_consulta || '—' %></td>
+          <td><%= a.horario %></td>
+          <td><span class="status-badge status-<%= a.status %>"><%= a.status %></span></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    </div>
+    <a href="/admin/agendamentos" class="link-ver-todos">Ver todos os agendamentos →</a>
+  </div>
+  <% } %>
+
+  <% if(ultimosBackups && ultimosBackups.length > 0){ %>
+  <div class="admin-secao" style="margin-top:1.5rem">
+    <h2>Backups recentes</h2>
+    <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Backups recentes">
+    <table class="tabela">
+      <thead><tr><th scope="col">Backup</th><th scope="col">Criado em</th><th scope="col">Tamanho</th></tr></thead>
+      <tbody>
+        <% ultimosBackups.forEach(b => { %>
+        <tr>
+          <td><strong><%= b.name %></strong></td>
+          <td><%= b.createdAt ? new Date(b.createdAt).toLocaleString('pt-BR') : '—' %></td>
+          <td><%= b.sizeLabel %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    </div>
+    <a href="/admin/backups" class="link-ver-todos">Gerenciar backups →</a>
+  </div>
+  <% } %>
+
+</main>
+</body>
+</html>

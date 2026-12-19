@@ -1,0 +1,5 @@
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<input type="hidden" name="revisao" value="<%= visual.revisao %>">
+<% if (acao) { %><input type="hidden" name="acao" value="<%= acao %>"><% } %>
+<% if (typeof id !== 'undefined' && id) { %><input type="hidden" name="id" value="<%= id %>"><% } %>
+<% if (typeof origem !== 'undefined' && origem) { %><input type="hidden" name="origem" value="<%= origem %>"><% } %>

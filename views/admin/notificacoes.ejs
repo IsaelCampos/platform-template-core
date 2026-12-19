@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/tema.css?escopo=admin">
+</head>
+<body class="admin-body">
+<%- include('_nav',{activePage:'notificacoes'}) %>
+<main id="admin-conteudo" class="admin-main integracoes-admin" tabindex="-1">
+  <div class="admin-page-header">
+    <div><h1>Notificações e sincronização</h1><p><a href="/admin/configuracoes">Configurar integrações</a></p></div>
+  </div>
+  <% if (sucesso.length) { %><div class="alerta alerta-sucesso" role="status"><%= sucesso %></div><% } %>
+  <% if (erro.length) { %><div class="alerta alerta-erro" role="alert"><%= erro %></div><% } %>
+
+  <form class="integracao-filtro" method="get" action="/admin/notificacoes">
+    <label for="notificacao-estado">Filtrar por estado</label>
+    <select id="notificacao-estado" name="estado">
+      <% Object.entries(estados).forEach(([valor, descricao]) => { %>
+        <option value="<%= valor %>" <%= filtro === valor ? 'selected' : '' %>><%= descricao %></option>
+      <% }) %>
+    </select>
+    <button class="btn btn-secundario" type="submit">Filtrar</button>
+  </form>
+  <p class="form-hint">Até 50 registros por integração no filtro selecionado. Os indicadores mostram o total local, sem o filtro.</p>
+  <% const total = (dados, chave) => dados.contagens[chave] || 0; %>
+
+  <section class="form-card" aria-labelledby="titulo-sheets">
+    <h2 class="form-secao-titulo" id="titulo-sheets"><svg class="icone-inline" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 9v12"/></svg> Google Sheets</h2>
+    <p><%= !sheetsAtivo ? 'Desativado. Alterações ficam na fila.' : !sheetsPronto ? 'Falta configurar destino ou credencial.' : 'Sincronização automática configurada. O SQLite continua sendo a fonte oficial.' %></p>
+    <p class="integracao-indicadores">Sincronizados: <%= total(fila,'concluido') %> · Pendentes: <%= total(fila,'pendente') %> · Falhas: <%= total(fila,'falha') %> · Exclusões apenas locais: <%= total(fila,'indisponivel') %></p>
+    <% if (retentativas) { %>
+      <form method="post" action="/admin/notificacoes/sheets/tentar">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-primario">Reenfileirar falhas</button>
+      </form>
+    <% } %>
+    <% const falhas = { falha_temporaria: 'Falha temporária', acesso_ou_configuracao: 'Verifique acesso e configuração', linha_ocupada: 'Posição ocupada por outro ID', cabecalho_incompativel: 'Cabeçalho incompatível' }; %>
+    <h3>Última operação por agendamento</h3>
+    <% if (fila.itens.length) { %>
+      <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Sincronização Google Sheets">
+        <table class="tabela">
+          <thead><tr><th scope="col">Agendamento</th><th scope="col">Estado</th><th scope="col">Tentativas registradas</th><th scope="col">Última falha</th></tr></thead>
+          <tbody>
+          <% fila.itens.forEach(item => { %>
+            <tr><td>#<%= item.agendamento_id %></td>
+              <td><%= item.estado === 'indisponivel' ? 'Exclusão apenas local' : item.estado === 'concluido' ? 'Sincronizado' : item.estado === 'falha' && item.tentativas >= maxTentativas ? 'Falha: requer ação' : item.estado === 'falha' ? 'Falha: retentativa prevista' : 'Pendente' %></td>
+              <td><%= item.tentativas %></td>
+              <td><%= falhas[item.falha] || '—' %></td></tr>
+          <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %><p>Nenhuma operação do Sheets neste filtro.</p><% } %>
+  </section>
+
+  <section class="form-card" aria-labelledby="titulo-calendar">
+    <h2 class="form-secao-titulo" id="titulo-calendar"><svg class="icone-inline" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> Google Calendar</h2>
+    <p><%= estadoAgenda.destino && estadoAgenda.credencial ? 'Agenda e arquivo de credenciais configurados; o painel não verifica o acesso nem o estado remoto.' : 'Falta configurar a agenda ou o arquivo de credenciais.' %></p>
+    <p class="integracao-indicadores">Vínculos locais: <%= total(agenda,'concluido') %> · Pendências na fila: <%= total(agenda,'pendente') %> · Sem vínculo registrado: <%= total(agenda,'indisponivel') %></p>
+    <p class="form-hint">A fila existente faz as retentativas. Não há registro persistido de falhas do Calendar por tentativa.</p>
+    <% if (agenda.itens.length) { %>
+      <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Estado local do Google Calendar">
+        <table class="tabela">
+          <thead><tr><th scope="col">Agendamento</th><th scope="col">Data e horário</th><th scope="col">Estado</th></tr></thead>
+          <tbody>
+            <% agenda.itens.forEach(item => { %><tr>
+              <td>#<%= item.id %></td><td><%= item.data_consulta %> <%= item.horario %></td>
+              <td><%= item.estado === 'concluido' ? 'Evento vinculado (registro local)' : item.estado === 'pendente' ? 'Operação pendente na fila' : 'Sem vínculo registrado' %></td>
+            </tr><% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %><p>Nenhum registro de agenda neste filtro.</p><% } %>
+    <h3>Histórico local de reagendamentos</h3>
+    <% if (historicoAgenda.length) { %>
+      <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Histórico de reagendamentos">
+        <table class="tabela">
+          <thead><tr><th scope="col">Agendamento</th><th scope="col">Antes</th><th scope="col">Depois</th><th scope="col">Registrado em (UTC)</th></tr></thead>
+          <tbody><% historicoAgenda.forEach(item => { %><tr>
+            <td>#<%= item.agendamento_id %></td><td><%= item.data_anterior %> <%= item.horario_anterior %></td>
+            <td><%= item.data_nova %> <%= item.horario_novo %></td><td><%= item.criado %></td>
+          </tr><% }) %></tbody>
+        </table>
+      </div>
+    <% } else { %><p>Nenhum reagendamento registrado.</p><% } %>
+  </section>
+
+  <section class="form-card" aria-labelledby="titulo-whatsapp">
+    <h2 class="form-secao-titulo" id="titulo-whatsapp"><svg class="icone-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L3 21Z"/><path d="M8 12h8"/></svg> WhatsApp</h2>
+    <p>Envio manual: <%= whatsappAtivo ? 'ativado' : 'desativado' %>.
+      <%= cloud.pronto ? 'Envio automático habilitado para a fila.' : 'Não há envio automático habilitado.' %>
+      A abertura da conversa não registra envio ou entrega.</p>
+    <p class="integracao-indicadores">Envios informados: <%= total(mensagens,'concluido') %> · Links disponíveis: <%= total(mensagens,'pendente') %> · Links indisponíveis: <%= total(mensagens,'indisponivel') %></p>
+    <h3>Fila e histórico manual</h3>
+    <% if (mensagens.itens.length) { %>
+      <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Mensagens WhatsApp">
+        <table class="tabela">
+          <thead><tr><th scope="col">Agendamento</th><th scope="col">Evento</th><th scope="col">Estado</th><th scope="col">Ações</th></tr></thead>
+          <tbody>
+          <% mensagens.itens.forEach(item => { %>
+            <tr><td>#<%= item.id %> — <%= item.nome %></td><td><%= item.titulo %></td>
+              <td><%= item.registrado ? 'Envio informado pelo administrador' : !item.consentido ? (item.revogado ? 'Consentimento revogado' : 'Sem consentimento') : !item.telefoneValido ? 'Telefone inválido para WhatsApp' : item.link ? 'Pendente de envio manual' : 'Link indisponível' %>
+                <% if (item.registrado > 1) { %><small class="integracao-data"><%= new Date(item.registrado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) %></small><% } %>
+              </td>
+              <td>
+                <% if (item.automatico) { %><p class="form-hint">API: <%= estadosCloud[item.automatico] %>. Confira a conversa antes de tentar manualmente.</p><% } %>
+                <% if (item.link && item.automatico === 'aguardando') { %>
+                  <form method="post" action="/admin/notificacoes/whatsapp/assumir" data-confirm="Retirar este evento da fila automática para assumir o envio manual?">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="id" value="<%= item.id %>">
+                    <input type="hidden" name="evento" value="<%= item.evento %>">
+                    <button class="btn btn-secundario btn-sm">Assumir envio manual</button>
+                  </form>
+                <% } else if (item.link) { %>
+                  <% if (item.automatico) { %><details><summary>Conferi a conversa; abrir opção manual</summary><% } %>
+                  <button type="button" hidden data-wa-preview data-wa-link="<%= item.link %>" data-wa-name="<%= item.nome %>" class="btn btn-primario btn-sm">Prévia da mensagem</button>
+                  <noscript><a href="<%= item.link %>" target="_blank" rel="noopener noreferrer" class="btn btn-primario btn-sm">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg>
+                    Abrir conversa (nova aba)
+                  </a></noscript>
+                  <form method="post" action="/admin/notificacoes/whatsapp/registrar" data-confirm="Você conferiu no WhatsApp que enviou esta mensagem? O registro não confirma a entrega.">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="id" value="<%= item.id %>">
+                    <input type="hidden" name="evento" value="<%= item.evento %>">
+                    <% if (item.automatico) { %><label class="wa-opcao"><input type="checkbox" name="ciente" value="1" required> Conferi o envio automático</label><% } %>
+                    <button type="submit" class="btn btn-secundario btn-sm">Registrar envio manual</button>
+                  </form>
+                  <% if (item.automatico) { %></details><% } %>
+                <% } %>
+                <% if (item.consentido || cloud.modo !== 'desativado') { %>
+                  <form method="post" action="/admin/notificacoes/whatsapp/consentimento">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="id" value="<%= item.id %>">
+                    <% if (!item.consentido) { %><label class="wa-opcao"><input type="checkbox" name="confirmado" value="1" required> O destinatário autorizou este canal</label><% } %>
+                    <button class="btn btn-secundario btn-sm" name="acao" value="<%= item.consentido ? 'revogar' : 'autorizar' %>"><%= item.consentido ? 'Revogar consentimento' : 'Registrar consentimento' %></button>
+                  </form>
+                <% } %>
+              </td></tr>
+          <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %><p>Nenhum evento do WhatsApp neste filtro.</p><% } %>
+    <h3>Fila e histórico da API oficial</h3>
+    <p class="integracao-indicadores">
+      <%= totaisCloud.map(item => (estadosCloud[item.estado] || item.estado) + ': ' + item.total).join(' · ') || 'Nenhuma operação automática registrada.' %>
+    </p>
+    <form method="get" action="/admin/notificacoes" class="integracao-filtro">
+      <input type="hidden" name="estado" value="<%= filtro %>">
+      <label for="wa-filtro">Estado da API</label>
+      <select id="wa-filtro" name="wa_estado">
+        <option value="">Todos</option>
+        <% for (const [estado, rotulo] of Object.entries(estadosCloud)) { %>
+          <option value="<%= estado %>" <%= filtroCloud === estado ? 'selected' : '' %>><%= rotulo %></option>
+        <% } %>
+      </select>
+      <button class="btn btn-secundario" type="submit">Filtrar API</button>
+    </form>
+    <% if (filaCloud.length) { %>
+      <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Operações da API do WhatsApp">
+        <table class="tabela">
+          <thead><tr><th scope="col">Agendamento</th><th scope="col">Evento</th><th scope="col">Estado</th><th scope="col">Tentativas</th><th scope="col">Ações</th></tr></thead>
+          <tbody><% for (const item of filaCloud) { %>
+            <tr><td>#<%= item.agendamento_id %></td><td><%= cloudEventos[item.evento] %></td>
+              <td><%= estadosCloud[item.estado] %><small class="integracao-data"><%= new Date(item.atualizado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) %></small>
+                <% if (item.codigo !== null) { %><small>Código Meta: <%= item.codigo %></small><% } %>
+              </td><td><%= item.tentativas %></td>
+              <td>
+                <% if (item.estado === 'falha' && !item.provedor_id && item.codigo !== null && cloud.pronto) { %>
+                  <form method="post" action="/admin/notificacoes/whatsapp/tentar">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="id" value="<%= item.id %>">
+                    <button class="btn btn-secundario btn-sm">Reenfileirar recusa</button>
+                  </form>
+                <% } else if (item.estado === 'indeterminado') { %>Não reenviar sem apuração.<% } %>
+                <% if (item.consentido) { %>
+                  <form method="post" action="/admin/notificacoes/whatsapp/consentimento">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="id" value="<%= item.agendamento_id %>">
+                    <button class="btn btn-secundario btn-sm" name="acao" value="revogar">Revogar consentimento</button>
+                  </form>
+                <% } %>
+              </td></tr>
+          <% } %></tbody>
+        </table>
+      </div>
+    <% } else { %><p>Nenhum evento automático neste filtro.</p><% } %>
+  </section>
+  <dialog id="wa-preview" class="wa-preview" aria-labelledby="wa-preview-titulo">
+    <form method="dialog"><button class="btn btn-secundario" autofocus>Fechar prévia</button></form>
+    <h2 id="wa-preview-titulo">Prévia da mensagem</h2>
+    <p data-wa-recipient></p>
+    <label for="wa-message">Mensagem (edição apenas para este envio)</label>
+    <textarea id="wa-message" rows="9" maxlength="2000"></textarea>
+    <div class="form-acoes">
+      <button type="button" class="btn btn-secundario" data-wa-copy><svg class="icone-inline" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg> Copiar mensagem</button>
+      <a class="btn btn-primario" data-wa-open target="_blank" rel="noopener noreferrer"><svg class="icone-inline" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg> Abrir conversa</a>
+    </div>
+    <p role="status" data-wa-feedback></p>
+  </dialog>
+</main>
+<script src="/js/admin-whatsapp-manual.js" defer></script>
+</body>
+</html>

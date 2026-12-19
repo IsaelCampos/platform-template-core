@@ -1,0 +1,109 @@
+.carousel {
+  --carousel-visible: 3;
+  --carousel-gap: 28px;
+  --carousel-peek: 0px;
+  min-width: 0;
+}
+
+.carousel--related { --carousel-gap: 24px; }
+.carousel--testimonials { --carousel-visible: 1; }
+
+.carousel .carousel__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--carousel-visible) - 1) * var(--carousel-gap) - var(--carousel-peek)) / var(--carousel-visible));
+  gap: var(--carousel-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.carousel[data-ready] .carousel__track:not(.is-moving) { scroll-snap-type: x mandatory; }
+
+.carousel__track > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-snap-align: start;
+}
+
+.carousel--testimonials .depo-card { max-width: 70ch; }
+.carousel--testimonials .depo-texto { white-space: pre-line; }
+
+.carousel--articles .blog-card { position: relative; }
+.carousel--articles h3 a::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 24px;
+  width: 44px;
+  height: 44px;
+}
+
+.carousel__controls {
+  display: none;
+  visibility: hidden;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-block-start: 0.75rem;
+  color: var(--navy);
+}
+
+.carousel[data-overflow] .carousel__controls { visibility: visible; }
+.carousel:has(.carousel__track > :nth-child(4)) .carousel__controls,
+.carousel--testimonials:has(.carousel__track > :nth-child(2)) .carousel__controls {
+  display: flex;
+}
+
+.carousel__controls button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--section-rule);
+  border-radius: 50%;
+  color: var(--terra-dark);
+  background: transparent;
+  cursor: pointer;
+}
+
+.carousel__controls button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.carousel__controls button:focus-visible,
+.carousel__track:focus-visible {
+  outline: 2px solid var(--terra-dark);
+  outline-offset: -2px;
+}
+
+.carousel:has(.carousel__fallback) .carousel__track {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(var(--carousel-visible), minmax(0, 1fr));
+  overflow: visible;
+}
+
+.carousel:has(.carousel__fallback) .carousel__controls {
+  display: none;
+}
+
+@media (width < 1024px) {
+  .carousel:not(.carousel--testimonials) { --carousel-visible: 2; }
+  .carousel:has(.carousel__track > :nth-child(3)) .carousel__controls { display: flex; }
+}
+
+@media (width < 768px) {
+  .carousel:not(.carousel--testimonials) {
+    --carousel-visible: 1;
+    --carousel-gap: 16px;
+  }
+
+  .carousel:not(.carousel--testimonials):has(.carousel__track > :nth-child(2)) {
+    --carousel-peek: 32px;
+  }
+
+  .carousel:has(.carousel__track > :nth-child(2)) .carousel__controls { display: flex; }
+}

@@ -1,0 +1,28 @@
+<section class="secao secao-stats" data-stats-marquee>
+  <div class="container">
+    <div class="secao-header text-center"><h2 id="stats-pub-title">Estatísticas de Atendimento</h2><p>Transparência e comprometimento com o cuidado contínuo</p></div>
+    <div class="stats-pub-grid" id="stats-pub-track" role="region" aria-labelledby="stats-pub-title" tabindex="0">
+      <div class="stats-pub-strip">
+        <% const indicadores = [
+          [stats.atendimentos_hoje, "Atendimentos Hoje", "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"],
+          [stats.atendimentos_semana, "Atendimentos Esta Semana", "M3 4h18v16H3zM3 9h18M8 13h8"],
+          [stats.atendimentos_mes, "Atendimentos Este Mês", "M3 4h18v16H3zM3 9h18m-13 4h2m4 0h2m-8 3h2"],
+          [stats.atendimentos_ano, "Atendimentos Este Ano", "M3 4h18v16H3zM3 9h18m-12 5 2 2 4-4"],
+          [stats.total_horas, "Total de Horas Atendidas", "M12 7v5l3 2m6-2a9 9 0 1 0-18 0 9 9 0 0 0 18 0Z"],
+        ]; %>
+        <% indicadores.forEach(([valor, rotulo, icone], indice) => { %>
+          <div class="stat-pub-card<%= indice === 3 ? ' stat-pub-destaque' : '' %>">
+            <% if (cfg.aparencia_estatisticas_modelo === 'icones' || locals.amostraEstrutura) { %>
+              <svg class="lucide-icon stat-pub-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icone %>"/></svg>
+            <% } %>
+            <div class="stat-pub-num"><%= valor || 0 %></div><div class="stat-pub-label"><%= rotulo %></div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+    <button type="button" class="stats-pub-pause" aria-controls="stats-pub-track" aria-label="Pausar movimento" hidden>
+      <svg class="lucide-icon" data-icon="pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      <svg class="lucide-icon" data-icon="play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+    </button>
+  </div>
+</section>

@@ -1,0 +1,9 @@
+<% if (model === 'gallery') { %>
+  <%- include('carousel', { items, id: 'artigos-faixa', variant: 'gallery', label: 'Galeria de artigos', trackClass: 'home-gallery', card: 'home-article' }) %>
+<% } else { %>
+  <div class="home-magazine">
+    <% for (const item of items) { %>
+      <%- include('home-article', { item }) %>
+    <% } %>
+  </div>
+<% } %>

@@ -1,0 +1,186 @@
+<%
+const base = '/admin/configuracoes/visual';
+const atual = visual.rascunho?.configuracoes || visual.publicada;
+const mudancas = central.diferencas(atual, visual.publicada);
+const importado = locals.temaImportado;
+%>
+<section class="form-card visual-central" id="visual-central" aria-label="Central de aparência"
+  data-visual-revisao="<%= visual.revisao %>" data-visual-csrf="<%= csrfToken %>" data-visual-base="<%= base %>" hidden>
+  <header id="visual-inicio" class="visual-acoes">
+    <div><h2>Central de aparência</h2>
+    <p role="status"><%= !visual.rascunho ? 'Exibindo a aparência publicada.' : mudancas.length ? 'Rascunho salvo · alterações não publicadas.' : 'Rascunho salvo · igual à aparência publicada.' %></p></div>
+    <form action="<%= base %>" method="post" data-visual-salvar-tudo hidden>
+      <%- include('_visual-operacao', {acao: 'salvar-edicao'}) %>
+      <input type="hidden" name="campos">
+      <button class="btn btn-secundario">Salvar todos os ajustes</button>
+    </form>
+    <% if (!visual.rascunho) { %>
+      <form action="<%= base %>" method="post"><%- include('_visual-operacao', {acao: 'criar'}) %><button class="btn btn-secundario">Criar rascunho</button></form>
+    <% } %>
+    <% if (mudancas.length) { %>
+      <details class="visual-confirmacao" id="visual-publicar">
+        <summary class="btn btn-primario">Publicar aparência</summary>
+        <form action="<%= base %>" method="post">
+          <%- include('_visual-operacao', {acao: 'publicar'}) %>
+          <p>Somente as alterações salvas no rascunho serão publicadas.</p>
+          <p>Categorias alteradas: <%= mudancas.join(', ') %>.</p>
+          <label>Descrição da versão <input name="descricao" maxlength="240"></label>
+          <label><input type="checkbox" name="confirmar" value="1" required> Confirmo publicar para os visitantes.</label>
+          <button class="btn btn-primario">Confirmar publicação</button>
+        </form>
+      </details>
+    <% } %>
+    <% if (visual.rascunho) { %>
+      <details class="visual-confirmacao">
+        <summary class="btn btn-secundario">Descartar rascunho</summary>
+        <form action="<%= base %>" method="post">
+          <%- include('_visual-operacao', {acao: 'descartar'}) %>
+          <label><input type="checkbox" name="confirmar" value="1" required> Confirmo descartar o rascunho.</label>
+          <button class="btn btn-secundario">Confirmar descarte</button>
+        </form>
+      </details>
+    <% } %>
+  </header>
+
+  <div class="visual-layout">
+    <nav aria-label="Seções da Central de aparência" class="visual-nav">
+      <a href="#visual-inicio">Visão geral</a>
+      <a href="#visual-temas">Temas e presets</a>
+      <% for (const [grupo, {titulo}] of Object.entries(central.grupos)) { %><a href="#<%= grupo %>"><%= titulo %></a><% } %>
+      <a href="#visual-historico">Histórico de versões</a>
+      <a href="#visual-previa">Prévia do site</a>
+    </nav>
+    <div class="visual-edicao">
+      <details id="visual-temas" class="aparencia-grupo" <%= importado || locals.importacaoVisual ? 'open' : '' %>>
+        <summary>Temas e presets</summary>
+        <div class="visual-presets">
+          <% for (const [id, preset] of Object.entries(central.presets)) {
+            const c = preset.configuracoes;
+            const titulo = tipografia.catalogo[c.tipografia_fonte_titulo].nome;
+            const texto = tipografia.catalogo[c.tipografia_fonte_texto].nome;
+          %>
+            <article class="visual-preset">
+              <div class="visual-mini" data-hero="<%= c.aparencia_hero_modelo %>"
+                style="--mini-fundo:<%= c.cor_fundo %>;--mini-titulo:<%= c.cor_navy %>;--mini-destaque:<%= c.cor_primaria %>;--mini-texto:<%= c.cor_texto %>;--mini-fonte:'Preview <%= titulo %>'">
+                <strong><%= preset.nome %></strong><span aria-hidden="true"></span>
+              </div>
+              <p><%= preset.descricao %></p><p><%= titulo %> · <%= texto %></p>
+              <div class="visual-paleta" aria-label="Paleta de cores">
+                <% for (const chave of Object.keys(central.cores)) { %><span title="<%= c[chave] %>" style="background:<%= c[chave] %>"></span><% } %>
+              </div>
+              <a href="<%= base %>/previa?origem=preset&amp;id=<%= id %>" target="_blank" rel="noopener" data-visual-amostra>Ver no site de prévia</a>
+              <details>
+                <summary>Experimentar no rascunho</summary>
+                <form method="post" action="<%= base %>">
+                  <%- include('_visual-operacao', {acao: 'aplicar', origem: 'preset', id}) %>
+                  <label><input type="checkbox" name="preservar" value="1"> Preservar cores do rascunho (ou da aparência publicada)</label>
+                  <label><input type="checkbox" name="confirmar" value="1" required> Substituir as configurações visuais do rascunho. O conteúdo não muda.</label>
+                  <button class="btn btn-secundario">Aplicar <%= preset.nome %></button>
+                </form>
+              </details>
+            </article>
+          <% } %>
+        </div>
+
+        <h3>Temas personalizados</h3>
+        <form action="<%= base %>" method="post" class="visual-inline">
+          <%- include('_visual-operacao', {acao: 'salvar-tema'}) %>
+          <label>Nome <input name="nome" maxlength="70" required></label>
+          <label>Descrição <input name="descricao" maxlength="240"></label>
+          <button class="btn btn-secundario">Salvar aparência como tema</button>
+        </form>
+        <% if (!visual.temas.length) { %><p>Nenhum tema personalizado.</p><% } %>
+        <% for (const tema of visual.temas) { %>
+          <details>
+            <summary><%= tema.nome %></summary>
+            <p><%= tema.descricao %></p>
+            <a href="<%= base %>/previa?origem=tema&amp;id=<%= tema.id %>" target="_blank" rel="noopener" data-visual-amostra>Ver prévia</a>
+            <a href="<%= base %>/exportar/tema/<%= tema.id %>">Exportar JSON</a>
+            <form action="<%= base %>" method="post" class="visual-inline">
+              <%- include('_visual-operacao', {acao: '', id: tema.id}) %>
+              <label>Nome <input name="nome" maxlength="70" value="<%= tema.nome %>" required></label>
+              <label>Descrição <input name="descricao" maxlength="240" value="<%= tema.descricao %>"></label>
+              <button class="btn btn-secundario" name="acao" value="renomear">Renomear</button>
+              <button class="btn btn-secundario" name="acao" value="duplicar">Duplicar</button>
+            </form>
+            <% for (const [acao, rotulo] of [['aplicar','Substituir o rascunho por este tema'], ['atualizar','Atualizar este tema com a aparência em edição'], ['excluir','Excluir este tema']]) { %>
+              <details><summary><%= rotulo %></summary>
+                <form action="<%= base %>" method="post">
+                  <%- include('_visual-operacao', {acao, origem: 'tema', id: tema.id}) %>
+                  <label><input type="checkbox" name="confirmar" value="1" required> Confirmo a operação.</label>
+                  <button class="btn btn-secundario">Confirmar</button>
+                </form>
+              </details>
+            <% } %>
+          </details>
+        <% } %>
+
+        <h3>Importar ou exportar</h3>
+        <a href="<%= base %>/exportar/atual/atual">Exportar aparência em edição</a>
+        <% if (importado) { %>
+          <p><strong><%= importado.nome %></strong> · <%= importado.descricao %></p>
+          <p>Diferenças: <%= central.diferencas(atual, importado.configuracoes).join(', ') || 'nenhuma' %>.</p>
+          <form action="<%= base %>/previa" method="post" target="visual-frame" data-visual-import-preview>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="json" value="<%= JSON.stringify(importado) %>">
+            <button class="btn btn-secundario">Ver tema importado na prévia</button>
+          </form>
+          <form action="<%= base %>" method="post">
+            <%- include('_visual-operacao', {acao: 'importar'}) %>
+            <input type="hidden" name="json" value="<%= JSON.stringify(importado) %>">
+            <label>Importar para <select name="destino"><option value="tema">Biblioteca de temas</option><option value="rascunho">Substituir rascunho</option></select></label>
+            <label><input type="checkbox" name="confirmar" value="1" required> Confirmo a importação sem publicar.</label>
+            <button class="btn btn-primario">Importar</button>
+          </form>
+        <% } else { %>
+          <form action="<%= base %>" method="post">
+            <%- include('_visual-operacao', {acao: 'revisar-importacao'}) %>
+            <label>Arquivo JSON (até 16 KiB) <input type="file" data-visual-arquivo accept=".json,application/json"></label>
+            <label>Conteúdo do tema <textarea rows="4" name="json" maxlength="<%= central.limiteArquivo %>" required><%= locals.importacaoVisual || '' %></textarea></label>
+            <output data-visual-arquivo-erro role="status"></output>
+            <button class="btn btn-secundario">Revisar importação</button>
+          </form>
+        <% } %>
+      </details>
+
+      <%- include('_visual-controles') %>
+
+      <details id="visual-historico" class="aparencia-grupo">
+        <summary>Histórico de versões</summary>
+        <% if (!visual.historico.length) { %><p>A aparência original desta instalação será registrada na primeira publicação.</p><% } %>
+        <ol class="visual-historico">
+          <% for (const [indice, versao] of visual.historico.entries()) { %>
+            <li>
+              <strong><%= indice === 0 ? 'Publicada' : versao.nome %></strong>
+              <p><time datetime="<%= versao.data %>"><%= new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(versao.data)) %></time> · <%= versao.origem %><% if (versao.administrador) { %> · Administrador #<%= versao.administrador %><% } %></p>
+              <% if (versao.descricao) { %><p><%= versao.descricao %></p><% } %>
+              <p>Diferenças da publicada: <%= central.diferencas(versao.configuracoes, visual.publicada).join(', ') || 'nenhuma' %>.</p>
+              <a href="<%= base %>/previa?origem=versao&amp;id=<%= versao.id %>" target="_blank" rel="noopener" data-visual-amostra>Ver versão</a>
+              <details><summary>Recuperar como rascunho</summary>
+                <form action="<%= base %>" method="post">
+                  <%- include('_visual-operacao', {acao: 'aplicar', origem: 'versao', id: versao.id}) %>
+                  <label><input type="checkbox" name="confirmar" value="1" required> Substituir o rascunho sem publicar.</label>
+                  <button class="btn btn-secundario">Recuperar</button>
+                </form>
+              </details>
+            </li>
+          <% } %>
+        </ol>
+      </details>
+    </div>
+
+    <aside class="visual-previa" id="visual-previa" aria-label="Prévia do site">
+      <h3><svg class="visual-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Prévia do site</h3>
+      <div class="visual-inline">
+        <label>Página <select data-visual-pagina><option value="inicio">Início</option><option value="blog">Blog</option><option value="artigo">Artigo</option><option value="agendamento">Agendamento</option></select></label>
+        <label>Viewport <select data-visual-tamanho><option value="1440">Desktop · 1440 px</option><option value="768">Tablet · 768 px</option><option value="390">Mobile · 390 px</option><option value="320">Compacto · 320 px</option></select></label>
+        <a href="<%= base %>/previa" data-visual-integral target="_blank" rel="noopener">Abrir em tamanho completo</a>
+        <button type="button" class="btn btn-secundario" data-visual-recarregar>Ver edição atual</button>
+        <a href="#visual-inicio" class="visual-voltar">Voltar aos controles</a>
+      </div>
+      <div class="visual-janela">
+        <iframe title="Prévia responsiva do site" name="visual-frame" sandbox="allow-scripts allow-same-origin"
+          data-visual-frame data-src="<%= base %>/previa" width="1440" height="800"></iframe>
+      </div>
+    </aside>
+  </div>
+</section>

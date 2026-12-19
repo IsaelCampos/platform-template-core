@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pagamento via Pix</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/aparencia.css">
+  <link rel="stylesheet" href="/css/tema.css">
+  <link rel="stylesheet" href="/css/pagamento-pix.css">
+</head>
+<body <%- atributosAparencia() %>>
+  <main class="pix-pagina">
+    <article class="pix-cobranca" aria-labelledby="pix-titulo">
+      <header>
+        <h1 id="pix-titulo">Pagamento via Pix</h1>
+        <p class="pix-estado"><%= estado %></p>
+        <p class="pix-valor"><strong>R$ <%= valor %></strong></p>
+      </header>
+
+      <% if (teste) { %>
+        <p class="pix-teste">Ambiente de teste. Este QR Code é simulado e não pode ser pago pelo aplicativo do seu banco.</p>
+      <% } %>
+
+      <% if (codigo || ticketUrl) { %>
+        <% if (codigo) { %>
+          <div class="pix-imagem"><img src="<%= qrcode %>" width="240" height="240" alt="QR Code da cobrança Pix"></div>
+          <% if (!teste) { %><p>Escaneie o QR Code ou use o código Pix Copia e Cola no aplicativo do seu banco.</p><% } %>
+        <% } %>
+        <p class="pix-nota"><% if (validade) { %>Válido até <%= validade %> (horário de São Paulo).<% } else { %>Válido por 30 minutos a partir da emissão.<% } %></p>
+      <% } else if (aguardando) { %>
+        <p>O código não está disponível. Verifique o pagamento antes de tentar novamente.</p>
+      <% } else if (aprovado) { %>
+        <p>Seu pagamento foi aprovado e a consulta está confirmada.</p>
+      <% } else if (estado === 'Pagamento em verificação') { %>
+        <p>Aguarde a atualização do pagamento. Não faça outro pagamento para esta cobrança.</p>
+      <% } %>
+
+      <% if (codigo) { %>
+        <label for="pix-codigo" class="pix-nota">Pix Copia e Cola</label>
+        <input id="pix-codigo" class="pix-codigo" value="<%= codigo %>" readonly spellcheck="false" dir="ltr">
+      <% } %>
+      <div class="pix-controles">
+        <% if (codigo) { %>
+          <button type="button" class="btn btn-hero-prim" data-acao-visual="primario" id="pix-copiar" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>
+            Copiar código Pix
+          </button>
+        <% } %>
+        <% if (agendaUrl) { %>
+          <a class="btn btn-hero-prim" data-acao-visual="primario" href="<%= agendaUrl %>">Acessar minha consulta</a>
+        <% } %>
+        <a class="btn btn-hero-sec" data-acao-visual="secundario" href="<%= statusUrl %>?verificar=1">Verificar pagamento</a>
+      </div>
+      <% if (codigo) { %><p class="pix-feedback" id="pix-feedback" role="status"></p><% } %>
+      <% if (ticketUrl) { %><a class="pix-link" href="<%= ticketUrl %>" target="_blank" rel="noopener noreferrer">Abrir cobrança no Mercado Pago <span class="sr-only">(nova aba)</span></a><% } %>
+      <% if (aguardando) { %><p class="pix-nota">A confirmação é automática. Não é necessário enviar comprovante.</p><% } %>
+      <% if (referencia) { %><footer class="pix-nota">Cobrança <%= referencia %></footer><% } %>
+    </article>
+  </main>
+  <% if (codigo) { %><script src="/js/pagamento-pix.js" defer></script><% } %>
+</body>
+</html>

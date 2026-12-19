@@ -1,0 +1,24 @@
+<section class="secao secao-sobre" id="sobre">
+  <div class="container">
+    <div class="sobre-grid">
+      <div class="sobre-foto-wrap">
+        <% if(cfg.sobre_foto){ %>
+          <img src="/uploads/<%= cfg.sobre_foto %>" alt="<%= cfg.sobre_nome %>" class="sobre-foto">
+        <% } else if (cfg.aparencia_sobre_modelo !== 'narrativa') { %>
+          <div class="sobre-foto-placeholder"><%= (cfg.sobre_nome||'P').charAt(0) %></div>
+        <% } %>
+      </div>
+      <div class="sobre-info">
+        <p class="secao-kicker">Apresentação profissional</p>
+        <h2>Sobre Mim</h2>
+        <p class="sobre-bio"><%= cfg.sobre_bio %></p>
+        <div class="sobre-detalhes">
+          <% if(cfg.sobre_abordagem){ %><div class="detalhe"><strong>Abordagem</strong><span><%= cfg.sobre_abordagem %></span></div><% } %>
+          <% if(cfg.sobre_especialidades){ %><div class="detalhe"><strong>Especialidades</strong><span><%= cfg.sobre_especialidades %></span></div><% } %>
+          <% if(cfg.sobre_publico){ %><div class="detalhe"><strong>Público Atendido</strong><span><%= cfg.sobre_publico %></span></div><% } %>
+          <% if(cfg.sobre_modalidades){ %><div class="detalhe"><strong>Modalidades</strong><span><%= cfg.sobre_modalidades %></span></div><% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

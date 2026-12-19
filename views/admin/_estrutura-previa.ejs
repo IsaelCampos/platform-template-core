@@ -1,0 +1,52 @@
+<%
+const amostra = {
+  site_nome: 'Psicologia • Exemplo',
+  site_subtitulo: 'Escuta e cuidado em cada etapa',
+  site_descricao: 'Um espaço para conversar sobre o que importa no seu dia a dia.',
+  hero_foto: cfg.hero_foto,
+  sobre_foto: cfg.sobre_foto,
+  sobre_nome: 'Exemplo',
+  sobre_bio: 'Texto fictício para demonstrar como a leitura, a imagem e os detalhes se organizam neste modelo.',
+  sobre_abordagem: 'Informação de exemplo',
+  contato_email: 'contato@example.invalid',
+  contato_horario: 'Segunda a sexta, das 9h às 17h',
+  footer_descricao: 'Apresentação de exemplo.',
+};
+const secoes = {
+  cabecalho: 'public-header', hero: 'public-hero', sobre: 'public-sobre',
+  estatisticas: 'public-estatisticas', contato: 'public-contato', rodape: 'public-rodape',
+};
+%><!DOCTYPE html>
+<html lang="pt-BR" <%- aparencia.atributos(cfg,[grupo]) %>>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/aparencia.css">
+  <link rel="stylesheet" href="/css/estrutura.css">
+  <% if (locals.cssGrupoVisual) { %><style nonce="<%= cspNonce %>"><%- cssGrupoVisual %></style><% } else { %><link rel="stylesheet" href="/css/tema.css"><% } %>
+  <link rel="stylesheet" href="/css/estrutura-previa.css">
+</head>
+<body class="site-publico amostra-estrutura" <%- aparencia.atributos(cfg) %>>
+  <main inert>
+    <% if (secoes[grupo]) { %>
+      <%- include('../partials/' + secoes[grupo], {cfg: amostra, amostraEstrutura: true, prefixo: '',
+        numeroWhatsApp: () => '',
+        stats: {atendimentos_hoje: 2, atendimentos_semana: 12, atendimentos_mes: 48, atendimentos_ano: 180, total_horas: 160},
+        contatoSucesso: [], contatoErro: []}) %>
+    <% } else if (grupo === 'formularios') { %>
+      <section class="secao">
+        <div class="container">
+          <div class="form-grupo"><label for="amostra-nome">Nome</label><input id="amostra-nome" value="Nome de exemplo" readonly></div>
+          <div class="form-grupo"><label for="amostra-texto">Mensagem</label><textarea id="amostra-texto" rows="2" readonly></textarea></div>
+        </div>
+      </section>
+    <% } else if (grupo === 'espacos') { %>
+      <section class="secao"><div class="container"><h2>Apresentação</h2><p>Espaçamento vertical e largura do conteúdo.</p></div></section>
+      <section class="secao secao-light"><div class="container sobre-detalhes"><p>Primeiro detalhe</p><p>Segundo detalhe</p></div></section>
+    <% } else { %>
+      <section class="secao" data-amostra-movimento><div class="container"><h2>Revelação de uma seção</h2><p>Exemplo de movimento decorativo.</p></div></section>
+    <% } %>
+  </main>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%=titulo%></title><link rel="stylesheet" href="/css/admin.css"></head>
+<body class="admin-body">
+<%- include('_nav',{activePage:'backups'}) %>
+<main id="admin-conteudo" class="admin-main backups-admin" tabindex="-1">
+  <div class="admin-page-header">
+    <div><h1>Backups</h1><p>Crie cópias completas do sistema e restaure um ponto anterior quando necessário</p></div>
+  </div>
+  <%if(sucesso&&sucesso.length){%><div class="alerta alerta-sucesso" role="status"><%=sucesso%></div><%}%>
+  <%if(erro&&erro.length){%><div class="alerta alerta-erro" role="alert"><%=erro%></div><%}%>
+
+  <div class="form-card" style="max-width:none">
+    <h2 class="form-secao-titulo">Novo Backup</h2>
+    <p style="color:#718096;margin-bottom:18px;font-size:.88rem">O backup inclui o banco local, os uploads e os artigos HTML. A restauração também cria automaticamente um backup de segurança antes de trocar os arquivos atuais.</p>
+    <p class="form-hint">A restaura&ccedil;&atilde;o preserva as prote&ccedil;&otilde;es financeiras e encerra as sess&otilde;es administrativas.</p>
+    <form action="/admin/backups/criar" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="admin-grid admin-grid--backup">
+        <div class="form-grupo" style="margin-bottom:0">
+          <label for="campo-label">Nome amigável</label>
+          <input id="campo-label" type="text" name="label" placeholder="ex: antes-da-publicacao">
+        </div>
+        <button type="submit" class="btn btn-primario"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Criar backup</button>
+      </div>
+    </form>
+  </div>
+
+  <section class="form-card" style="max-width:none;margin-top:1.5rem">
+    <h2 class="form-secao-titulo">Importar backup</h2>
+    <form action="/admin/backups/importar" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-grupo">
+        <label for="backup-import">Arquivo do sistema</label>
+        <input id="backup-import" type="file" name="backup" accept=".json,application/json" aria-describedby="backup-limits" required>
+        <p id="backup-limits" class="form-hint">JSON autenticado (v2) ou legado (v1), at&eacute; 32 MiB de envio e 24 MiB de arquivos decodificados.</p>
+      </div>
+      <button class="btn btn-primario" type="submit"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg> Validar backup</button>
+    </form>
+    <% if (imported) { %>
+    <div role="status">
+      <p><strong>Backup compat&iacute;vel.</strong> Integridade SQLite verificada. <%= imported.count %> arquivos.</p>
+      <p>Formato: <%= imported.format %>. Data: <%= imported.createdAt ? new Date(imported.createdAt).toLocaleString('pt-BR') : 'não informada' %>. <%= imported.hashes ? 'Hashes SHA-256 conferidos.' : 'Backup legado sem hashes.' %></p>
+      <% if (imported.credentialsDisabled) { %><p>Credenciais incompat&iacute;veis ser&atilde;o removidas; reconfigure as integra&ccedil;&otilde;es no painel.</p><% } %>
+    </div>
+    <form action="/admin/backups/confirmar-importacao" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="token" value="<%= imported.token %>">
+      <label><input type="checkbox" name="confirmar" value="1" required> Confirmo a restaura&ccedil;&atilde;o deste backup e o encerramento das sess&otilde;es.</label>
+      <div class="form-acoes"><button class="btn btn-perigo" type="submit"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 7m-3-7V5m0 7h7"/></svg> Restaurar backup importado</button></div>
+    </form>
+    <% } %>
+  </section>
+
+  <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Backups existentes" style="margin-top:1.5rem">
+    <table class="tabela">
+      <thead><tr><th scope="col">Backup</th><th scope="col">Criado em</th><th scope="col">Tamanho</th><th scope="col">Ações</th></tr></thead>
+      <tbody>
+      <% if(!backups.length){ %>
+        <tr><td colspan="4" class="text-center text-muted">Nenhum backup criado ainda.</td></tr>
+      <% } %>
+      <% backups.forEach(b=>{ %>
+        <tr>
+          <td><strong><%= b.name %></strong><br><small class="text-muted"><%= b.label || 'manual' %></small></td>
+          <td><%= b.createdAt ? new Date(b.createdAt).toLocaleString('pt-BR') : '—' %></td>
+          <td><%= b.sizeLabel %></td>
+          <td>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a href="/admin/backups/download/<%= encodeURIComponent(b.name) %>" class="btn btn-secundario btn-sm"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Baixar</a>
+              <form action="/admin/backups/restaurar/<%= encodeURIComponent(b.name) %>" method="POST" data-confirm="Restaurar este backup? O sistema voltará ao estado salvo e um backup de segurança será criado antes da troca."><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-perigo btn-sm"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 7m-3-7V5m0 7h7"/></svg> Restaurar</button>
+              </form>
+              <form action="/admin/backups/excluir/<%= encodeURIComponent(b.name) %>" method="POST" data-confirm="Excluir este backup? Esta ação não pode ser desfeita."><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-secundario btn-sm"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg> Excluir</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body></html>

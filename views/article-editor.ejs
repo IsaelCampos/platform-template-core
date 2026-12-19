@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR" <%- atributosAparencia(cfg, ['animacoes']) %>>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="<%= seo.descricao %>">
+  <% if (seo.canonical) { %><link rel="canonical" href="<%= seo.canonical %>"><% } %>
+  <meta property="og:title" content="<%= seo.titulo %>">
+  <meta property="og:description" content="<%= seo.descricao %>">
+  <meta property="og:type" content="article">
+  <title><%= artigo.titulo %> — <%= cfg.site_nome %></title>
+  <!-- Herda as cores do site via tema.css -->
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/aparencia.css">
+<% if (locals.previaVisual) { %><style nonce="<%= cspNonce %>"><%- cssVisual %></style><% } else { %>
+  <link rel="stylesheet" href="/css/tema.css?v=<%= cfg.config_version || 1 %>">
+<% } %>
+  <style>
+    .artigo-pagina { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+    .artigo-topo { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 2px solid var(--borda, #e5e7eb); }
+    .artigo-voltar { display:inline-flex; align-items:center; gap:6px; color:var(--terra,#c8634a); font-weight:600; font-size:.88rem; margin-bottom:20px; text-decoration:none; transition:gap .2s; }
+    .artigo-voltar:hover { gap:10px; }
+    .artigo-titulo-pub { font-family:Georgia,'Times New Roman',serif; font-size:clamp(1.6rem,4vw,2.4rem); font-weight:800; color:var(--navy,#1e3a5f); line-height:1.2; margin-bottom:14px; }
+    .artigo-meta-pub { display:flex; gap:16px; flex-wrap:wrap; font-size:.83rem; color:var(--text-md,#6b7280); }
+    .artigo-tags-pub { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+    .artigo-descricao-pub { color:var(--text-md,#6b7280); font-size:1rem; margin-top:12px; line-height:1.6; font-style:italic; }
+
+    /* Conteúdo do artigo — segue as cores via variáveis CSS */
+    .artigo-corpo { overflow-wrap:anywhere; font-size:1.05rem; line-height:1.85; color:var(--text,#2c3e50); }
+    .artigo-corpo h1,.artigo-corpo h2,.artigo-corpo h3 { font-family:Georgia,serif; color:var(--navy,#1e3a5f); margin:1.6em 0 .6em; line-height:1.2; }
+    .artigo-corpo h1 { font-size:1.9rem; }
+    .artigo-corpo h2 { font-size:1.5rem; border-bottom:2px solid var(--borda,#e5e7eb); padding-bottom:.4em; }
+    .artigo-corpo h3 { font-size:1.2rem; }
+    .artigo-corpo p  { margin:1em 0; }
+    .artigo-corpo a  { color:var(--terra-dark,#963e2a); font-weight:600; text-decoration:underline; }
+    .artigo-corpo a:hover { text-decoration:underline; }
+    .artigo-corpo strong { font-weight:700; color:var(--navy,#1e3a5f); }
+    .artigo-corpo em { font-style:italic; }
+    .artigo-corpo blockquote { border-left:4px solid var(--terra,#c8634a); padding:12px 20px; margin:1.5em 0; background:rgba(200,99,74,.06); color:var(--text-md,#546e7a); border-radius:0 8px 8px 0; font-style:italic; }
+    .artigo-corpo pre { background:#1e2d3d; color:#a5f3fc; padding:20px; border-radius:10px; overflow-x:auto; font-family:'Fira Code',monospace; font-size:.88rem; margin:1.5em 0; }
+    .artigo-corpo code:not(pre code) { background:rgba(200,99,74,.1); color:var(--terra,#c8634a); padding:2px 6px; border-radius:4px; font-size:.88em; font-family:monospace; }
+    .artigo-corpo ul,.artigo-corpo ol { padding-left:1.8em; margin:1em 0; display:flex; flex-direction:column; gap:6px; }
+    .artigo-corpo li { line-height:1.7; }
+    .artigo-corpo img { max-width:100%; border-radius:10px; margin:1.5em 0; box-shadow:0 4px 20px rgba(0,0,0,.1); }
+    .artigo-corpo hr { border:none; border-top:2px solid var(--borda,#e5e7eb); margin:2em 0; }
+    .artigo-corpo table { border-collapse:collapse; width:100%; margin:1.5em 0; }
+    .artigo-corpo td,.artigo-corpo th { border:1px solid var(--borda,#e5e7eb); padding:10px 14px; }
+    .artigo-corpo th { background:var(--cream-dark,#ede4d8); font-weight:700; color:var(--navy,#1e3a5f); }
+
+    /* Rodapé do artigo */
+    .artigo-rodape { margin-top:48px; padding-top:28px; border-top:2px solid var(--borda,#e5e7eb); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+    .artigo-autor { display:flex; align-items:center; gap:14px; }
+    .artigo-autor img { width:52px; height:52px; border-radius:50%; object-fit:cover; }
+    .artigo-autor-info strong { display:block; color:var(--navy,#1e3a5f); font-size:.95rem; }
+    .artigo-autor-info small { color:var(--text-md,#6b7280); font-size:.8rem; }
+  </style>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/aparencia.css">
+  <link rel="stylesheet" href="/css/carousel.css">
+  <link rel="stylesheet" href="/css/tema.css?v=<%= cfg.config_version || 1 %>">
+  <link rel="stylesheet" href="/css/estrutura.css">
+</head>
+<body class="artigo-leitura" <%- atributosAparencia(cfg, ['animacoes']) %>>
+<% if (locals.previaVisual) { %><p id="previa-visual" class="container" role="note">Prévia visual · dados ilustrativos · nenhuma operação será enviada.</p><% } %>
+  <div class="artigo-progresso" id="artigoProgresso" aria-hidden="true"></div>
+  <div class="artigo-topbar">
+    <div class="artigo-topbar-inner">
+      <a href="/" data-acao-visual="secundario" class="artigo-voltar">← <%= cfg.site_nome %></a>
+    </div>
+  </div>
+
+  <div class="artigo-pagina">
+    <a href="/" data-acao-visual="secundario" class="artigo-voltar">← Voltar ao blog</a>
+
+    <div class="artigo-topo">
+      <% if(artigo.tags){ %>
+      <div class="artigo-tags-pub">
+        <% artigo.tags.split(',').forEach(t=>{ %><span class="tag"><%= t.trim() %></span><% }) %>
+      </div>
+      <% } %>
+      <h1 class="artigo-titulo-pub"><%= artigo.titulo %></h1>
+      <% if(artigo.descricao){ %>
+        <p class="artigo-descricao-pub"><%= artigo.descricao %></p>
+      <% } %>
+      <div class="artigo-meta-pub">
+        <span><%= artigo.dataFormatada %></span>
+        <span><%= artigo.views %> visualizações</span>
+        <span><%= artigo.tempoLeitura %> min de leitura</span>
+      </div>
+    </div>
+
+    <!-- Conteúdo do artigo (HTML seguro) -->
+    <div class="artigo-corpo">
+      <%- artigo.conteudo_html %>
+    </div>
+
+    <aside class="artigo-cta" aria-labelledby="artigo-cta-titulo">
+      <h2 id="artigo-cta-titulo">Quer conversar sobre o que leu?</h2>
+      <p>Se este tema fizer sentido para o seu momento, conheça as modalidades de atendimento.</p>
+      <a href="/#agendamentos" data-acao-visual="primario" class="btn-hero-prim">Agendar consulta →</a>
+    </aside>
+
+    <div class="artigo-rodape">
+      <div class="artigo-autor">
+        <% if(cfg.sobre_foto){ %>
+          <img src="/uploads/<%= cfg.sobre_foto %>" alt="<%= cfg.sobre_nome %>">
+        <% } %>
+        <div class="artigo-autor-info">
+          <strong><%= cfg.sobre_nome %></strong>
+          <small><%= cfg.sobre_abordagem %></small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <% if (relacionados && relacionados.length) { %>
+  <section class="artigo-relacionados" aria-labelledby="relacionados-titulo">
+    <h2 id="relacionados-titulo">Continue a leitura</h2>
+    <%- include("partials/carousel", { items: relacionados, id: "relacionados-faixa", variant: "related", label: "Artigos relacionados", trackClass: "artigo-relacionados-grid", card: "carousel-related" }) %>
+  </section>
+  <% } %>
+  <script type="application/ld+json" nonce="<%= cspNonce %>"><%- JSON.stringify(dadosEstruturados).replace(/</g, '\u003c') %></script>
+  <script src="/vendor/gsap/gsap.min.js" defer></script>
+  <script src="/js/carousel.js" defer></script>
+  <script src="/vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="/vendor/gsap/SplitText.min.js" defer></script>
+  <script src="/js/motion.js" defer></script>
+  <script src="/js/article.js" defer></script>
+<% if (locals.previaVisual) { %><script src="/js/previa-visual.js" defer></script><% } %>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<article class="home-story">
+  <a href="/artigo/<%= item.slug %>">
+    <% if (item.imagem) { %><img src="<%= item.imagem %>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><% } %>
+    <div class="home-story__body">
+      <time><%= item.dataFormatada %></time>
+      <h3><%= item.titulo %></h3>
+      <% if (item.descricao) { %><p><%= item.descricao %></p><% } %>
+    </div>
+  </a>
+</article>

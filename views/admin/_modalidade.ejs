@@ -1,0 +1,37 @@
+<% const form = 'modalidade-' + index; const dados = tentativa || item; %>
+<details class="form-card modalidade-admin" <%= tentativa ? 'open' : '' %>>
+  <summary>
+    <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    <strong><%= item.titulo || 'Cadastrar modalidade' %></strong>
+    <% if (item.id) { %><span><%= item.arquivado ? 'Arquivada' : item.ativo ? 'Ativa' : 'Inativa' %> · <%= item.minutos %> min · Ordem <%= item.ordem %></span><% } %>
+  </summary>
+  <div class="admin-grid">
+    <label class="form-grupo">Título<input name="titulo" form="<%= form %>" value="<%= dados.titulo %>" required maxlength="100"></label>
+    <label class="form-grupo">Descrição<textarea name="descricao" form="<%= form %>" rows="2" required maxlength="500"><%= dados.descricao %></textarea></label>
+    <label class="form-grupo">Duração (minutos)<input name="minutos" form="<%= form %>" type="number" min="1" max="1440" required value="<%= dados.minutos %>"></label>
+    <label class="form-grupo">Valor (R$)<input name="valor" form="<%= form %>" inputmode="decimal" required value="<%= dados.valor %>" placeholder="150,00"></label>
+    <label class="form-grupo">Ordem<input name="ordem" form="<%= form %>" type="number" min="0" required value="<%= dados.ordem %>"></label>
+    <div class="form-grupo">
+      <% if (!item.arquivado) { %><label><input type="checkbox" name="ativo" value="1" form="<%= form %>" <%= dados.ativo ? 'checked' : '' %>> Ativa para agendamento</label><% } %>
+      <label><input type="checkbox" name="exibirPreco" value="1" form="<%= form %>" <%= dados.exibirPreco ? 'checked' : '' %>> Exibir valor no cartão público</label>
+    </div>
+  </div>
+  <div class="form-acoes">
+    <button type="submit" class="btn btn-primario" form="<%= form %>"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M7 3v5h8M7 21v-8h10v8"/></svg> Salvar modalidade</button>
+    <% if (item.id && !item.arquivado) { %>
+      <button type="submit" class="btn btn-secundario" form="<%= form %>" name="acao" value="<%= item.ativo ? 'desativar' : 'ativar' %>" formnovalidate><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10m6.4-6.4a9 9 0 1 1-12.8 0"/></svg> <%= item.ativo ? 'Desativar' : 'Ativar' %></button>
+    <% } %>
+    <% if (item.id) { %>
+      <button type="submit" class="btn btn-secundario" form="<%= form %>" name="acao" value="<%= item.arquivado ? 'restaurar' : 'arquivar' %>" formnovalidate><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8m-10 4h4"/></svg> <%= item.arquivado ? 'Restaurar' : 'Arquivar' %></button>
+    <% } %>
+  </div>
+  <% if (bloqueada) { %>
+    <p class="form-hint">Exclusão indisponível: esta modalidade possui vínculos de agendamento ou histórico. <%= item.arquivado ? 'Os registros foram preservados.' : 'Use Arquivar para removê-la do catálogo público.' %></p>
+  <% } else if (item.id) { %>
+    <details class="modalidade-exclusao">
+      <summary title="Excluir definitivamente"><svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2m-6 5v6m4-6v6"/></svg> Excluir definitivamente</summary>
+      <label><input type="checkbox" name="confirmar" value="1" required form="excluir-<%= form %>"> Confirmo a exclusão permanente de <%= item.titulo %>.</label>
+      <button type="submit" class="btn btn-secundario" form="excluir-<%= form %>">Confirmar exclusão</button>
+    </details>
+  <% } %>
+</details>

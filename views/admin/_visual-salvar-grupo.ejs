@@ -1,0 +1,8 @@
+<div class="form-acoes">
+  <button class="btn btn-primario" type="submit" form="configuracoes-<%= grupo %>">Salvar no rascunho</button>
+</div>
+<details>
+  <summary>Restaurar padrões da categoria</summary>
+  <label><input type="checkbox" name="confirmar" value="1" form="restaurar-<%= grupo %>" required> Confirmo restaurar somente esta categoria.</label>
+  <button class="btn btn-secundario" type="submit" form="restaurar-<%= grupo %>">Restaurar no rascunho</button>
+</details>

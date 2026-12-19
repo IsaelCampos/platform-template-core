@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%=titulo%></title><link rel="stylesheet" href="/css/admin.css"></head>
+<body class="admin-body">
+<%- include('_nav',{activePage:'disponibilidade'}) %>
+<main id="admin-conteudo" class="admin-main" tabindex="-1">
+  <div class="admin-page-header"><div><h1>Horários disponíveis</h1><p>Defina os dias e horários que aparecem para agendamento</p></div></div>
+  <%if(sucesso&&sucesso.length){%><div class="alerta alerta-sucesso" role="status"><%=sucesso%></div><%}%>
+  <%if(erro&&erro.length){%><div class="alerta alerta-erro" role="alert"><%=erro%></div><%}%>
+
+  <!-- Adicionar horário -->
+  <div class="form-card" style="margin-bottom:1.5rem">
+    <h2 class="form-secao-titulo">➕ Adicionar Horário</h2>
+    <form action="/admin/disponibilidade/novo" method="POST" class="admin-grid admin-grid--horarios"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-grupo" style="margin:0">
+        <label for="campo-dia_semana">Dia da semana</label>
+        <select id="campo-dia_semana" name="dia_semana">
+          <% DIAS.forEach((d,i)=>{ if(i>0){ %><option value="<%=i%>"><%=d%></option><% } }) %>
+        </select>
+      </div>
+      <div class="form-grupo" style="margin:0">
+        <label for="campo-hora">Horário</label>
+        <input id="campo-hora" type="time" name="hora" required>
+      </div>
+      <button type="submit" class="btn btn-primario">➕ Adicionar</button>
+    </form>
+  </div>
+
+  <!-- Grade de horários por dia -->
+  <div class="disp-grid">
+    <%Object.values(porDia).forEach(d=>{if(!d.slots.length)return;%>
+    <div class="disp-dia-card">
+      <h3 class="disp-dia-titulo"><%=d.dia%></h3>
+      <div class="disp-horarios">
+        <%d.slots.forEach(s=>{%>
+        <div class="disp-slot <%=s.ativo?'slot-ativo':'slot-inativo'%>">
+          <span><%=s.hora%></span>
+          <div class="slot-acoes">
+            <form action="/admin/disponibilidade/toggle/<%=s.id%>" method="POST" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn-slot-toggle" title="<%=s.ativo?'Desativar':'Ativar'%>"><%=s.ativo?'✓':'○'%></button>
+            </form>
+            <form action="/admin/disponibilidade/excluir/<%=s.id%>" method="POST" style="display:inline" data-confirm="Remover este horário?"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn-slot-del">✕</button>
+            </form>
+          </div>
+        </div>
+        <%})%>
+      </div>
+    </div>
+    <%})%>
+  </div>
+</main>
+</body></html>

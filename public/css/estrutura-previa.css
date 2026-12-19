@@ -1,0 +1,7 @@
+.amostra-estrutura .navbar { position:relative; }
+.amostra-estrutura .hero { margin-top:0; min-height:auto; }
+.amostra-estrutura .hero-foto-placeholder { border-radius:50%; font-size:3rem; }
+.amostra-estrutura [inert] { overflow-wrap:anywhere; }
+@media (max-width:768px) {
+  .amostra-estrutura .nav-mobile { display:flex; }
+}

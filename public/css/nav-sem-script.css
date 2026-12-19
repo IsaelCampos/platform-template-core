@@ -1,0 +1,8 @@
+@media (max-width:768px) {
+  .site-publico .navbar { position:relative; height:auto; }
+  .site-publico .nav-inner { min-height:var(--nav-h); }
+  .site-publico .navbar .nav-toggle { display:none; }
+  .site-publico .nav-mobile { display:flex; flex-flow:row wrap; gap:8px 16px; padding-block:6px; }
+  .site-publico :is(.hero,.blog-cabecalho) { margin-top:0; }
+  html { scroll-padding-top:0; }
+}

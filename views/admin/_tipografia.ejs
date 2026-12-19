@@ -1,0 +1,39 @@
+<section id="tipografia" aria-labelledby="tipografia-titulo" data-fontes="<%= JSON.stringify(tipografia.catalogo) %>">
+  <h3 id="tipografia-titulo">Tipografia</h3>
+  <p class="form-hint">A prévia usa as cores salvas. O site só muda ao salvar a tipografia.</p>
+  <div class="admin-grid">
+    <% for (const [campo, definicao] of Object.entries(tipografia.campos)) {
+      const opcoes = tipografia.opcoes(campo, tipografiaAtual);
+      const ids = Object.keys(opcoes);
+      if (ids.includes('original')) ids.unshift(...ids.splice(ids.indexOf('original'), 1)); %>
+      <label class="form-grupo">
+        <%= definicao.rotulo %>
+        <select name="tipografia_<%= campo %>" form="configuracoes-tipografia"<% if (definicao.fonte) { %> data-fonte="<%= definicao.fonte %>"<% } %>>
+          <% for (const id of ids) { %>
+            <option value="<%= id %>" <%= tipografiaAtual[campo] === id ? 'selected' : '' %>><%= opcoes[id] %></option>
+          <% } %>
+        </select>
+      </label>
+    <% } %>
+  </div>
+  <h4>Prévia tipográfica</h4>
+  <div class="tipografia-amostra">
+    <p class="tipografia-amostra-principal">Um espaço para cuidar de você</p>
+    <p class="tipografia-amostra-subtitulo">Atendimento psicológico online</p>
+    <p>Escuta e acolhimento para compreender emoções e construir mudanças, no seu tempo.</p>
+    <p class="tipografia-amostra-auxiliar">Sessões individuais, com agendamento prévio.</p>
+    <span class="tipografia-amostra-botao">Agendar consulta</span>
+    <div class="tipografia-amostra-cartao">
+      <p class="tipografia-amostra-subtitulo">Acompanhamento individual</p>
+      <p>Um encontro de 50 minutos por vídeo.</p>
+    </div>
+  </div>
+  <div class="form-acoes">
+    <button class="btn btn-primario" type="submit" form="configuracoes-tipografia">Salvar tipografia no rascunho</button>
+  </div>
+  <details class="tipografia-restaurar">
+    <summary>Restaurar tipografia original</summary>
+    <label><input type="checkbox" name="confirmar" value="1" form="restaurar-tipografia" required> Confirmo a restauração sem alterar cores ou conteúdo.</label>
+    <button class="btn btn-secundario" type="submit" form="restaurar-tipografia">Confirmar restauração</button>
+  </details>
+</section>

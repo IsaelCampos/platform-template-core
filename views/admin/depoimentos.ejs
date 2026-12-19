@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%=titulo%></title><link rel="stylesheet" href="/css/admin.css"></head>
+<body class="admin-body">
+<%- include('_nav',{activePage:'depoimentos'}) %>
+<main id="admin-conteudo" class="admin-main" tabindex="-1">
+  <div class="admin-page-header"><div><h1>Depoimentos</h1><p>Gerenciar avaliações exibidas no blog</p></div></div>
+  <%if(sucesso&&sucesso.length){%><div class="alerta alerta-sucesso" role="status"><%=sucesso%></div><%}%>
+  <%if(erro&&erro.length){%><div class="alerta alerta-erro" role="alert"><%=erro%></div><%}%>
+
+  <!-- Formulário novo depoimento -->
+  <div class="form-card" style="margin-bottom:1.5rem">
+    <h2 class="form-secao-titulo">➕ Novo Depoimento</h2>
+    <form action="/admin/depoimentos/novo" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-grupo"><label for="campo-nome">Nome do paciente</label><input id="campo-nome" type="text" name="nome" maxlength="100" placeholder="Paciente Anônimo" value="Paciente Anônimo"></div>
+      <div class="form-grupo"><label for="campo-texto">Texto do depoimento *</label><textarea id="campo-texto" name="texto" rows="4" maxlength="500" required placeholder="O que o paciente disse..."></textarea></div>
+      <div class="admin-grid">
+        <div class="form-grupo">
+          <label for="campo-estrelas">Estrelas (1–5)</label>
+          <select id="campo-estrelas" name="estrelas">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★☆ (4)</option>
+            <option value="3">★★★☆☆ (3)</option>
+            <option value="2">★★☆☆☆ (2)</option>
+            <option value="1">★☆☆☆☆ (1)</option>
+          </select>
+        </div>
+        <div class="form-grupo"><label for="campo-ordem">Ordem de exibição (0 = primeiro)</label><input id="campo-ordem" type="number" name="ordem" value="0" min="0"></div>
+      </div>
+      <div class="form-acoes"><button type="submit" class="btn btn-primario">➕ Adicionar</button></div>
+    </form>
+  </div>
+
+  <!-- Lista de depoimentos -->
+  <%if(depoimentos.length===0){%>
+    <div class="admin-vazio"><p>Nenhum depoimento cadastrado.</p></div>
+  <%}else{%>
+  <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Depoimentos cadastrados">
+    <table class="tabela">
+      <thead><tr><th scope="col">Nome</th><th scope="col">Depoimento</th><th scope="col">Nota</th><th scope="col">Ordem</th><th scope="col">Ativo</th><th scope="col">Ações</th></tr></thead>
+      <tbody>
+      <%depoimentos.forEach(d=>{%>
+        <tr class="<%=d.ativo?'':'row-inativo'%>">
+          <td><strong><%=d.nome%></strong></td>
+          <td class="texto-pequeno" style="max-width:300px"><%=d.texto.substring(0,120)%><%=d.texto.length>120?'...':''%></td>
+          <td><%=d.estrelas%>★</td>
+          <td class="text-center"><%=d.ordem%></td>
+          <td class="text-center"><span class="badge-tipo <%=d.ativo?'badge-tipo-html':'badge-tipo-iframe'%>"><%=d.ativo?'Ativo':'Oculto'%></span></td>
+          <td>
+            <div class="acoes-tabela">
+              <form action="/admin/depoimentos/toggle/<%=d.id%>" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn-acao btn-ver" title="<%=d.ativo?'Ocultar':'Mostrar'%>"><%=d.ativo?'👁':'🙈'%></button>
+              </form>
+              <form action="/admin/depoimentos/excluir/<%=d.id%>" method="POST" data-confirm="Excluir este depoimento?"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn-acao btn-excluir" aria-label="Excluir depoimento">Excluir</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <%})%>
+      </tbody>
+    </table>
+  </div>
+  <%}%>
+</main>
+</body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Continuar para pagamento</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/aparencia.css">
+  <link rel="stylesheet" href="/css/tema.css">
+</head>
+<body <%- atributosAparencia() %>>
+  <main class="erro-pagina">
+    <h1>Continuar para pagamento</h1>
+    <p>Use o link abaixo se o checkout não abrir automaticamente.</p>
+    <a id="checkout-link" href="<%= checkoutUrl %>" data-acao-visual="primario" class="btn btn-primario">Abrir checkout</a>
+  </main>
+  <script nonce="<%= cspNonce %>">
+    location.replace(document.getElementById('checkout-link').href);
+  </script>
+</body>
+</html>

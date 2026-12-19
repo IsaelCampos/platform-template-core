@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR" <%- atributosAparencia(cfg, ['cabecalho', 'animacoes']) %>>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Artigos e conteúdos sobre psicologia, comportamento e bem-estar emocional.">
+  <% if (typeof seo !== 'undefined' && seo.canonical) { %><link rel="canonical" href="<%= seo.canonical %>"><% } %>
+  <meta property="og:title" content="Blog — <%= cfg.site_nome %>">
+  <meta property="og:description" content="Artigos e conteúdos sobre psicologia, comportamento e bem-estar emocional.">
+  <meta property="og:type" content="website">
+  <title>Blog — <%= cfg.site_nome %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/aparencia.css">
+  <link rel="stylesheet" href="/css/estrutura.css">
+<% if (locals.previaVisual) { %><style nonce="<%= cspNonce %>"><%- cssVisual %></style><% } else { %>
+  <link rel="stylesheet" href="/css/tema.css?v=<%= cfg.config_version || Date.now() %>">
+<% } %>
+  <noscript><link rel="stylesheet" href="/css/nav-sem-script.css"></noscript>
+</head>
+<body class="site-publico" <%- atributosAparencia(cfg) %>>
+<% if (locals.previaVisual) { %><p id="previa-visual" class="container" role="note">Prévia visual · dados ilustrativos · nenhuma operação será enviada.</p><% } %>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+<%- include('partials/public-header', {prefixo: '/'}) %>
+
+<main id="conteudo" tabindex="-1">
+<!-- HERO -->
+<section class="blog-cabecalho" id="inicio">
+  <div class="hero-content">
+    <p class="secao-kicker">Caderno de leitura</p>
+    <h1 class="hero-titulo">Ideias para compreender o que sentimos</h1>
+    <p class="hero-desc">Artigos e conteúdos sobre psicologia, comportamento e bem-estar emocional baseados em evidências científicas.</p>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section class="secao secao-blog" id="blog">
+  <div class="container">
+
+    <!-- FILTROS -->
+    <div class="blog-filtros">
+      <form action="/blog" method="GET" class="blog-busca">
+        <label for="busca-artigos">Buscar no caderno</label>
+        <div class="blog-busca-linha">
+        <input id="busca-artigos" type="search" name="q" value="<%= busca %>" placeholder="Título ou assunto" aria-label="Buscar artigos">
+        <% if(tagSelecionada){ %><input type="hidden" name="tag" value="<%= tagSelecionada %>"><% } %>
+        <button type="submit" data-acao-visual="secundario" class="btn-outline" <%= locals.previaVisual ? 'disabled' : '' %>>Buscar</button>
+        </div>
+      </form>
+      <% if(tags && tags.length){ %>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <a href="/blog" class="tag" style="<%= !tagSelecionada ? 'outline:2px solid var(--terra);' : '' %>">Todas</a>
+        <% tags.forEach(function(t){ var tag = (typeof t === 'string') ? t : (t && t.tag) || ''; if(!tag) return; %>
+          <a href="/blog?tag=<%= encodeURIComponent(tag) %><%= busca ? '&q=' + encodeURIComponent(busca) : '' %>"
+             class="tag" style="<%= tagSelecionada === tag ? 'outline:2px solid var(--terra);' : '' %>"><%= tag %></a>
+        <% }); %>
+      </div>
+      <% } %>
+      <% if(busca || tagSelecionada){ %>
+        <p class="text-muted" style="margin-top:14px; font-size:.9rem;">
+          <% if(busca){ %>Resultados para "<strong><%= busca %></strong>"<% } %>
+          <% if(tagSelecionada){ %><% if(busca){ %> · <% } %>tag: <strong><%= tagSelecionada %></strong><% } %>
+          · <a href="/blog" style="color:var(--terra); text-decoration:underline;">limpar filtros</a>
+        </p>
+      <% } %>
+    </div>
+
+    <!-- GRID DE ARTIGOS -->
+    <% if(!artigos || artigos.length === 0){ %>
+      <div class="blog-vazio"><p class="secao-kicker">Ainda não há textos publicados</p><p>Nenhum artigo encontrado para esta seleção.</p></div>
+    <% } else { %>
+    <% if(artigoDestaque){ %><article class="artigo-destaque"><div><p class="secao-kicker">Leitura em destaque</p><% if(artigoDestaque.tags){ %><div class="blog-tags"><% artigoDestaque.tags.split(',').forEach(function(t){if(t.trim()){%><span class="tag"><%= t.trim() %></span><%}}); %></div><% } %><h2><a href="/artigo/<%= artigoDestaque.slug %>"><%= artigoDestaque.titulo %></a></h2><% if(artigoDestaque.descricao){ %><p><%= artigoDestaque.descricao %></p><% } %><div class="blog-meta"><time><%= artigoDestaque.dataFormatada %></time><span><%= artigoDestaque.tempoLeitura %> min de leitura</span></div></div><% if(artigoDestaque.imagem){ %><img src="<%= artigoDestaque.imagem %>" alt="" loading="eager"><% } else { %><div class="artigo-destaque-marca" aria-hidden="true">Leitura</div><% } %></article><% } %>
+    <div class="blog-grid">
+      <% artigos.filter(function(a){ return !artigoDestaque || a.slug !== artigoDestaque.slug; }).forEach(function(a){ %>
+      <article class="blog-card">
+        <% if(a.tags){ %><div class="blog-tags"><% String(a.tags).split(',').forEach(function(t){ var tg = t.trim(); if(tg){ %><span class="tag"><%= tg %></span><% } }); %></div><% } %>
+        <h3><a href="/artigo/<%= a.slug %>"><%= a.titulo %></a></h3>
+        <% if(a.descricao){ %><p><%= a.descricao %></p><% } %>
+        <div class="blog-meta">
+          <time><%= a.dataFormatada %></time>
+          <span style="display:flex; align-items:center; gap:12px;">
+            <% if(typeof a.views !== 'undefined'){ %><span style="font-size:.8rem; color:var(--text-lt);"><%= a.views %> visitas</span><% } %>
+            <a href="/artigo/<%= a.slug %>" data-acao-visual="secundario" class="link-seta" aria-label="Ler: <%= a.titulo %>">→</a>
+          </span>
+        </div>
+      </article>
+      <% }); %>
+    </div>
+    <% } %>
+
+    <!-- PAGINAÇÃO -->
+    <% if(totalPaginas > 1){ %>
+    <nav style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:40px;" aria-label="Paginação">
+      <% if(paginaAtual > 1){ %>
+        <a href="/blog?<%= 'page=' + (paginaAtual - 1) %><%= tagSelecionada ? '&tag=' + encodeURIComponent(tagSelecionada) : '' %><%= busca ? '&q=' + encodeURIComponent(busca) : '' %>" class="btn-outline" style="padding:8px 18px;">← Anterior</a>
+      <% } %>
+      <% for(var i = 1; i <= totalPaginas; i++){ %>
+        <a href="/blog?<%= 'page=' + i %><%= tagSelecionada ? '&tag=' + encodeURIComponent(tagSelecionada) : '' %><%= busca ? '&q=' + encodeURIComponent(busca) : '' %>"
+           class="btn-outline" style="padding:8px 16px; <%= i === paginaAtual ? 'background:var(--terra); color:#fff;' : '' %>"><%= i %></a>
+      <% } %>
+      <% if(paginaAtual < totalPaginas){ %>
+        <a href="/blog?<%= 'page=' + (paginaAtual + 1) %><%= tagSelecionada ? '&tag=' + encodeURIComponent(tagSelecionada) : '' %><%= busca ? '&q=' + encodeURIComponent(busca) : '' %>" class="btn-outline" style="padding:8px 18px;">Próximo →</a>
+      <% } %>
+    </nav>
+    <% } %>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col"><h4><%= cfg.site_nome %></h4><p><%= cfg.footer_descricao %></p></div>
+      <div class="footer-col"><h4>Links Rápidos</h4><nav class="footer-nav"><a href="/#inicio">Início</a><a href="/#sobre">Sobre</a><a href="/#agendamentos">Agendamentos</a><a href="/blog">Blog</a></nav></div>
+      <div class="footer-col"><h4>Contato</h4><% if(cfg.contato_telefone){%><p><%= cfg.contato_telefone %></p><%}%><% if(cfg.contato_email){%><p><%= cfg.contato_email %></p><%}%></div>
+      <div class="footer-col"><h4>Redes Sociais</h4><div class="footer-redes">
+        <% if(cfg.rs_instagram){%><a href="<%=cfg.rs_instagram%>" target="_blank" rel="noreferrer" class="rs-link" aria-label="Instagram">Instagram</a><%}%>
+        <% if(cfg.rs_facebook){%><a href="<%=cfg.rs_facebook%>" target="_blank" rel="noreferrer" class="rs-link" aria-label="Facebook">Facebook</a><%}%>
+        <% if(cfg.rs_linkedin){%><a href="<%=cfg.rs_linkedin%>" target="_blank" rel="noreferrer" class="rs-link" aria-label="LinkedIn">LinkedIn</a><%}%>
+        <% if(cfg.rs_whatsapp){%><a href="https://wa.me/<%=String(cfg.rs_whatsapp).replace(/\D/g,'')%>" target="_blank" rel="noreferrer" data-acao-visual="primario" class="rs-link" aria-label="WhatsApp">WhatsApp</a><%}%>
+      </div></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <%= new Date().getFullYear() %> <%= cfg.site_nome %> – Psicologia. Todos os direitos reservados.</p>
+      <p>Atendimento psicológico baseado em evidências e ética.</p>
+    </div>
+  </div>
+</footer>
+
+
+
+<script src="/vendor/gsap/gsap.min.js" defer></script>
+<script src="/vendor/gsap/ScrollTrigger.min.js" defer></script>
+<script src="/vendor/gsap/SplitText.min.js" defer></script>
+<script src="/js/motion.js" defer></script>
+<script src="/js/main.js" defer></script>
+<% if (locals.previaVisual) { %><script src="/js/previa-visual.js" defer></script><% } %>
+</body>
+</html>

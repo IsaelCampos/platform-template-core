@@ -1,0 +1,82 @@
+<%
+const { titulo, campos } = aparencia.categorias[grupo];
+const atuais = aparencia.ler(cfg, grupo);
+%>
+<section class="aparencia-config" id="<%= grupo %>" <% if (estrutura) { %>aria-label="<%= titulo %>"<% } else { %>aria-labelledby="<%= grupo %>-titulo"<% } %>>
+  <% if (!estrutura) { %><h3 id="<%= grupo %>-titulo"><%= titulo %></h3><% } %>
+  <div class="admin-grid admin-grid-2">
+    <% for (const [campo, { rotulo, opcoes, padrao }] of Object.entries(campos)) { %>
+      <div class="form-grupo">
+        <label for="<%= grupo %>-<%= campo %>"><%= rotulo %></label>
+        <select id="<%= grupo %>-<%= campo %>" name="<%= aparencia.chave(grupo, campo) %>"
+          form="configuracoes-<%= grupo %>" data-aparencia-campo="<%= campo %>" data-aparencia-padrao="<%= padrao %>">
+          <% for (const [valor, nome] of Object.entries(opcoes)) { %>
+            <option value="<%= valor %>" <%= atuais[campo] === valor ? 'selected' : '' %>><%= nome %></option>
+          <% } %>
+        </select>
+      </div>
+    <% } %>
+  </div>
+  <p class="form-hint">A prévia usa as cores e fontes salvas. Salvar atualiza apenas o rascunho.</p>
+  <% if (grupo === 'botoes') { %>
+    <p class="form-hint">Cápsula, Minimalista e Editorial preservam seu formato. Minimalista e Editorial mantêm linhas de pelo menos 1 px.</p>
+    <div class="aparencia-previa aparencia-previa-acoes" <%- aparencia.atributos(cfg, [grupo]) %>>
+      <div class="aparencia-amostra-linha">
+        <button type="button" data-acao-visual="primario">Agendar consulta
+          <svg data-icone-acao class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <button type="button" data-acao-visual="secundario">Saiba mais</button>
+        <button type="button" data-acao-visual="primario" disabled>Indisponível</button>
+        <button type="button" data-acao-visual="primario" aria-busy="true" disabled>Preparando checkout…</button>
+      </div>
+      <div class="aparencia-amostra-linha" aria-label="Comparação de tamanhos">
+        <% for (const [id, rotulo] of [['pequeno', 'Pequeno'], ['medio', 'Médio'], ['grande', 'Grande']]) { %>
+          <button type="button" data-acao-visual="secundario" data-tamanho-exemplo="<%= id %>"><%= rotulo %></button>
+        <% } %>
+      </div>
+    </div>
+  <% } else if (grupo === 'cartoes') { %>
+    <div class="form-grupo aparencia-largura">
+      <label for="cartoes-largura">Largura da prévia</label>
+      <select id="cartoes-largura">
+        <option value="desktop">Desktop (largura disponível)</option>
+        <option value="mobile">Mobile (até 320 px)</option>
+      </select>
+    </div>
+    <div class="aparencia-previa" <%- aparencia.atributos(cfg, [grupo]) %>>
+      <fieldset class="tipos-grid">
+        <legend>Modalidades de exemplo</legend>
+        <% for (const item of [
+          { id: 'exemplo-1', titulo: 'Escuta inicial', descricao: 'Uma conversa para compreender sua demanda e planejar os próximos passos.', minutos: 30, exibirPreco: true, preco: 'R$ 120,00' },
+          { id: 'exemplo-2', titulo: 'Acompanhamento psicológico individual com horário ampliado', descricao: 'Atendimento voltado ao desenvolvimento de estratégias para lidar com desafios do cotidiano, com acompanhamento ao longo do tempo.', minutos: 60 },
+        ]) { %>
+          <%- include('../partials/cartao-atendimento', {item, nome: 'aparencia_exemplo_modalidade', publico: false}) %>
+        <% } %>
+      </fieldset>
+    </div>
+  <% } else if (estrutura) { %>
+    <div class="form-grupo aparencia-largura">
+      <label for="<%= grupo %>-largura">Largura da prévia</label>
+      <select id="<%= grupo %>-largura" data-largura-previa>
+        <option value="desktop">Desktop (largura disponível)</option>
+        <option value="mobile">Mobile (at? 320 px)</option>
+      </select>
+    </div>
+    <div class="aparencia-previa-estrutura">
+      <p class="form-hint">Amostra com conteúdo fictício, sem ações reais.</p>
+      <template><iframe title="Prévia de <%= titulo %>" sandbox="allow-same-origin"
+        srcdoc="<%= include('_estrutura-previa', {grupo}) %>"></iframe></template>
+      <noscript><p>Ative o JavaScript para ver a prévia interativa.</p></noscript>
+      <% if (grupo === 'animacoes') { %><button type="button" class="btn btn-secundario" data-repetir-previa>Reproduzir exemplo</button><% } %>
+    </div>
+  <% } %>
+  <div class="form-acoes">
+    <button class="btn btn-primario" type="submit" form="configuracoes-<%= grupo %>">Salvar <%= titulo.toLowerCase() %> no rascunho</button>
+  </div>
+  <details>
+    <summary>Restaurar padrões: <%= titulo.toLowerCase() %></summary>
+    <label><input type="checkbox" name="confirmar" value="1" form="restaurar-<%= grupo %>" required>
+      Quero restaurar somente os padrões de <%= titulo.toLowerCase() %>.</label>
+    <button class="btn btn-secundario" type="submit" form="restaurar-<%= grupo %>">Restaurar <%= titulo.toLowerCase() %></button>
+  </details>
+</section>

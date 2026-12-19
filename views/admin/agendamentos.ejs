@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= titulo %></title><link rel="stylesheet" href="/css/admin.css"></head>
+<body class="admin-body">
+<link rel="stylesheet" href="/css/agendamentos-wa.css">
+<script defer src="/js/agendamentos-wa.js"></script>
+<%- include('_nav',{activePage:'agendamentos'}) %>
+<main id="admin-conteudo" class="admin-main" tabindex="-1">
+  <div class="admin-page-header">
+    <div><h1>Agendamentos</h1><p>Solicitações de consulta recebidas</p></div>
+  </div>
+  <%if(sucesso&&sucesso.length){%><div class="alerta alerta-sucesso" role="status"><%=sucesso%></div><%}%>
+  <%if(erro&&erro.length){%><div class="alerta alerta-erro" role="alert"><%=erro%></div><%}%>
+
+  <div class="admin-stats-grid" aria-label="Resumo de agendamentos">
+    <div class="admin-stat-card"><strong><%= indicadores.total || 0 %></strong><span>Ativos</span></div>
+    <div class="admin-stat-card"><strong><%= indicadores.pendentes || 0 %></strong><span>Pendentes</span></div>
+    <div class="admin-stat-card"><strong><%= indicadores.confirmados || 0 %></strong><span>Confirmados</span></div>
+    <div class="admin-stat-card"><strong><%= indicadores.cancelados || 0 %></strong><span>Cancelados</span></div>
+  </div>
+  <div class="form-card" style="margin-bottom:1.5rem;max-width:none">
+    <form action="/admin/agendamentos" method="GET">
+      <div class="admin-grid admin-grid--filtros">
+        <div class="form-grupo" style="margin-bottom:0">
+          <label for="campo-nome">Buscar por nome</label>
+          <input id="campo-nome" type="text" name="nome" value="<%= filtros?.nome || '' %>" placeholder="Digite o nome do paciente">
+        </div>
+        <div class="form-grupo" style="margin-bottom:0">
+          <label for="campo-status">Status</label>
+          <select id="campo-status" name="status">
+            <option value="">Todos</option>
+            <option value="pendente" <%= filtros?.status==='pendente' ? 'selected' : '' %>>Pendente</option>
+            <option value="confirmado" <%= filtros?.status==='confirmado' ? 'selected' : '' %>>Confirmado</option>
+            <option value="cancelado" <%= filtros?.status==='cancelado' ? 'selected' : '' %>>Cancelado</option>
+          </select>
+        </div>
+        <div class="form-grupo" style="margin-bottom:0"><label for="campo-pagamento">Pagamento</label><select id="campo-pagamento" name="pagamento"><option value="">Todos</option><% for (const [valor, [rotulo]] of Object.entries(pagamentosFiltro)) { %><option value="<%= valor %>" <%= filtros.pagamento === valor ? 'selected' : '' %>><%= rotulo %></option><% } %></select></div>
+        <div class="form-grupo" style="margin-bottom:0"><label for="campo-de">Consulta a partir de</label><input id="campo-de" type="date" name="de" value="<%= filtros?.de || '' %>"></div>
+        <div class="form-grupo" style="margin-bottom:0"><label for="campo-ate">Consulta até</label><input id="campo-ate" type="date" name="ate" value="<%= filtros?.ate || '' %>"></div>
+        <div class="form-grupo" style="margin-bottom:0"><label for="campo-arquivado">Visibilidade</label><select id="campo-arquivado" name="arquivado"><option value="0" <%= filtros?.arquivado!=='1'?'selected':'' %>>Ativos</option><option value="1" <%= filtros?.arquivado==='1'?'selected':'' %>>Arquivados</option></select></div>
+        <button type="submit" class="btn btn-primario">Filtrar</button>
+        <a href="/admin/agendamentos" class="btn btn-secundario">Limpar</a>
+      </div>
+    </form>
+  </div>
+
+  <%if(agendamentos.length===0){%>
+    <div class="admin-vazio"><p><svg aria-hidden="true" viewBox="0 0 24 24" class="icone-inline"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Nenhum agendamento encontrado.</p></div>
+  <%}else{%>
+  <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Agendamentos recebidos">
+    <table class="tabela tabela-agendamentos">
+      <thead><tr><th scope="col">Paciente</th><th scope="col" class="agendamento-tipo">Tipo</th><th scope="col">Dia / Horário</th><th scope="col">Status</th><th scope="col">Pagamento</th><th scope="col">Comprovante</th><th scope="col">Ações</th></tr></thead>
+      <tbody>
+      <%agendamentos.forEach(a=>{%>
+        <tr>
+          <td class="agendamento-contato">
+            <strong><%=a.nome%></strong><br>
+            <small class="text-muted"><%=a.email%></small><br>
+            <% if (!a.menuWa) { %>
+              <small class="text-muted"><%= a.telefone ? a.telefone + ' · Número inválido' : 'Sem telefone' %></small>
+            <% } else { %>
+              <button type="button" class="wa-tel" popovertarget="wa-<%=a.id%>" aria-label="WhatsApp de <%=a.nome%>, <%=a.telefone%>">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17a10 10 0 1 1 4 4l-6 1Z"/><path fill="currentColor" stroke="none" d="M8 6q-3 2 0 7t8 5q3-1 2-3l-3-1.5-1.5 1.5q-3-1-4-4l1.5-1.5L9.5 6Z"/></svg>
+                <%=a.telefone%><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <form popover class="wa-menu" id="wa-<%=a.id%>" method="post" target="_blank" rel="noopener" aria-label="Mensagens para <%=a.nome%>">
+                <input type="hidden" name="_csrf" value="<%=csrfToken%>">
+                <strong>WhatsApp · <%=a.nome%></strong>
+                <% if (a.menuWa.bloqueio) { %><p><%=a.menuWa.bloqueio%></p><% } %>
+                <% const icones = {
+                  recebido:'M4 4h16v16H4z M4 13h5l1 3h4l1-3h5 M12 6v6m-3-3 3 3 3-3',
+                  pendente:'M3 5h18v14H3z M3 10h18 M7 15h3',
+                  confirmacao:'M4 5h16v16H4z M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4',
+                  pagamento:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 12l3 3 7-7',
+                  cancelamento:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9l6 6m0-6-6 6',
+                  lembrete:'M5 10a7 7 0 0 1 14 0q0 5 2 7H3q2-2 2-7M10 20q2 3 4 0',
+                  reagendamento:'M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v6l4 2'
+                }; for (const o of a.menuWa.opcoes) { %>
+                  <button formaction="/admin/agendamentos/<%=a.id%>/whatsapp/<%=o.evento%>" <%= o.motivo || a.menuWa.bloqueio ? 'disabled' : '' %>>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="<%=icones[o.evento]%>"/></svg>
+                    <span><%=o.titulo%><% if(o.motivo){ %><small><%=o.motivo%></small><% } %></span>
+                  </button>
+                <% } %>
+                <footer>Abre em nova aba. Confirme o envio em <a href="/admin/notificacoes">Notificações</a>.</footer>
+              </form>
+            <% } %>
+          </td>
+          <td class="agendamento-tipo">
+            <span class="badge-tipo agendamento-modalidade <%=a.tipo_atendimento==='60min'?'badge-tipo-html':'badge-tipo-iframe'%>">
+              <%=a.tipo_atendimento_nome || a.tipo_atendimento || '60min'%>
+            </span>
+            <% if (a.duracao_minutos) { %><small class="text-muted agendamento-duracao"><%= a.duracao_minutos %> min</small><% } %>
+          </td>
+          <td>
+              <strong><%
+                const p = (a.data_consulta||a.dia||'').split('-');
+                if(p.length===3){ %><%= p[2]+'/'+p[1]+'/'+p[0] %><%
+                } else { %><%= a.data_consulta||a.dia %><% }
+              %></strong><br>
+              <span class="badge-tipo badge-tipo-html"><%=a.horario%></span><br>
+              <small class="text-muted">Criado: <%=a.dataFormatada%></small>
+            </td>
+          <td>
+            <% const statusLabel = { pendente:'Pendente', confirmado:'Confirmado', cancelado:'Cancelado' }[a.status] || a.status; %>
+            <% const agendaLabel = a.agendaPendente ? 'Aguardando sincronização' : a.status === 'cancelado' && !a.calendar_event_id ? 'Não aplicável' : a.calendar_event_id ? 'Sincronizado' : a.status === 'pendente' ? 'Aguardando confirmação' : a.agendaConfigurada ? 'Falha de sincronização' : 'Não aplicável'; %>
+            <span class="status-badge status-<%=a.status%>"><%=statusLabel%></span><br>
+            <small class="text-muted">Agenda: <%=agendaLabel%></small>
+          </td>
+          <td>
+            <% const providerLabel = { pix_manual:'PIX manual', stripe:'Stripe', mercadopago:'Mercado Pago' }[a.payment_provider || 'pix_manual'] || a.payment_provider || 'PIX manual'; %>
+            <% const paymentLabel = { manual_pending:'Aguardando PIX', criando_checkout:'Criando checkout', checkout_criado:'Checkout criado', pending:'Pagamento pendente', pagamento_pendente:'Pagamento pendente', approved:'Pago', paid:'Pago', pago_reconciliar:'Reconciliar pagamento', falha_checkout:'Falha no checkout', indeterminado:'Pagamento indeterminado', expirado:'Expirado', cancelled:'Cancelado', refunded:'Reembolsado', reembolsado:'Reembolsado', reembolsado_parcial:'Reembolso parcial', rejected:'Pagamento recusado', pagamento_falhou:'Pagamento falhou' }[a.payment_status || 'manual_pending'] || a.payment_status || 'Aguardando PIX'; %>
+            <strong><%=providerLabel%></strong><br>
+            <small class="text-muted"><%=paymentLabel%></small>
+          </td>
+          <td>
+            <%if(a.comprovante){%>
+              <a href="/admin/comprovante/<%=a.comprovante%>" target="_blank" class="btn-acao btn-ver" title="Ver comprovante">Ver</a>
+            <%}else{%><span class="text-muted">—</span><%}%>
+          </td>
+          <td>
+            <div class="acoes-tabela">
+              <form action="/admin/agendamentos/status/<%=a.id%>" method="POST" style="display:flex;gap:4px"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="returnTo" value="<%= '/admin/agendamentos?' + new URLSearchParams(filtros || {}).toString() %>">
+                <select name="status" class="sel-status" aria-label="Status do agendamento">
+                  <option value="pendente"   <%=a.status==='pendente'   ?'selected':''%>>Pendente</option>
+                  <option value="confirmado" <%=a.status==='confirmado' ?'selected':''%>>Confirmado</option>
+                  <option value="cancelado"  <%=a.status==='cancelado'  ?'selected':''%>>Cancelado</option>
+                </select>
+                <button type="submit" class="btn-acao btn-ver" title="Salvar status" aria-label="Salvar status"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+              </form>
+              <form action="/admin/agendamentos/excluir/<%=a.id%>" method="POST" data-confirm="Excluir agendamento?"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="returnTo" value="<%= '/admin/agendamentos?' + new URLSearchParams(filtros || {}).toString() %>">
+                <button type="submit" name="confirmar" value="excluir" class="btn-acao btn-excluir" title="Excluir agendamento" aria-label="Excluir agendamento"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V4h6v2m-9 0 1 15h8l1-15M10 11v6m4-6v6"/></svg></button>
+              </form>
+              <% if (a.consultaPagamento) { %>
+                <% if (a.ambientePagamento === 'teste') { %>
+                  <a class="btn-acao btn-ver" title="Revisar descarte de teste" aria-label="Revisar descarte de teste" href="/admin/estatisticas?testeId=<%= a.id %>#limpeza-testes"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2m1 11 2 2 4-4"/></svg></a>
+                <% } %>
+                <form action="/admin/agendamentos/consultar-pagamento/<%=a.id%>" method="POST" data-consultar-pagamento>
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="returnTo" value="<%= '/admin/agendamentos?' + new URLSearchParams(filtros || {}).toString() %>">
+                  <button type="submit" class="btn-acao btn-ver" title="Consultar pagamento" aria-label="Consultar pagamento">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                  </button>
+                  <span class="sr-only" role="status"></span>
+                </form>
+              <% } %>
+              <% if (a.arquivado_em) { %><form action="/admin/agendamentos/restaurar/<%=a.id%>" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn-acao btn-ver" title="Restaurar visibilidade" aria-label="Restaurar visibilidade"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6"/></svg></button></form><% } else { %><form action="/admin/agendamentos/arquivar/<%=a.id%>" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn-acao btn-ver" title="Arquivar" aria-label="Arquivar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M5 6l1 15h12l1-15M9 10v7m6-7v7M8 6l1-3h6l1 3"/></svg></button></form><% } %>
+              <% if (['pendente','confirmado'].includes(a.status) && !['indeterminado','pago_reconciliar'].includes(a.payment_status)) { %><details class="acao-detalhes"><summary class="btn-acao btn-ver" title="Reagendar" aria-label="Reagendar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3v4M17 3v4M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z"/><path d="m9 15 2 2 4-4"/></svg></summary><form action="/admin/agendamentos/reagendar/<%=a.id%>" method="POST" class="form-reagendar"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Nova data<input type="date" name="data_consulta" required></label><label>Novo horário<input type="time" name="horario" required></label><button class="btn btn-primario" type="submit">Salvar</button></form></details><% } %>
+              <% if (a.status === 'confirmado' && (!a.calendar_event_id || a.agendaPendente || (a.agendaConfigurada && !a.calendar_event_id))) { %>
+                <form action="/admin/agendamentos/sincronizar/<%=a.id%>" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="returnTo" value="<%= '/admin/agendamentos?' + new URLSearchParams(filtros || {}).toString() %>"><button type="submit" class="btn-acao btn-ver" title="Sincronizar agenda" aria-label="Sincronizar agenda"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3"/></svg></button></form>
+              <% } %>
+            </div>
+          </td>
+        </tr>
+      <%})%>
+      </tbody>
+    </table>
+  </div>
+  <% if (paginas > 1) { const base = { ...filtros }; delete base.pagina; %>
+    <nav class="paginacao-admin" aria-label="Paginação de agendamentos">
+      <% for (let pagina = 1; pagina <= paginas; pagina++) { %><a class="<%= pagina === filtros.pagina ? 'ativo' : '' %>" href="/admin/agendamentos?<%= new URLSearchParams({ ...base, pagina }).toString() %>" aria-current="<%= pagina === filtros.pagina ? 'page' : undefined %>"><%= pagina %></a><% } %>
+    </nav>
+  <% } %>
+  <%}%>
+</main>
+</body></html>

@@ -1,0 +1,5 @@
+<div class="depo-card">
+  <div class="depo-estrelas" aria-label="<%= item.estrelas %> de 5 estrelas"><% for(let i=0;i<5;i++){ %><svg class="<%= i<item.estrelas?'estrela-on':'estrela-off'%>" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><% } %></div>
+  <p class="depo-texto">"<%= item.texto %>"</p>
+  <hr class="depo-linha"><strong class="depo-nome"><%= item.nome %></strong>
+</div>

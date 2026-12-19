@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+
+  <%- include('_nav', { activePage: 'artigos' }) %>
+
+  <main id="admin-conteudo" class="admin-main" tabindex="-1">
+    <div class="admin-page-header">
+      <div>
+        <h1>Artigos</h1>
+        <p>Gerencie seus artigos publicados</p>
+      </div>
+      <a href="/admin/artigos/novo" class="btn btn-primario">+ Novo Artigo</a>
+    </div>
+
+    <% if (sucesso && sucesso.length > 0) { %>
+      <div class="alerta alerta-sucesso" role="status"><%= sucesso %></div>
+    <% } %>
+    <% if (erro && erro.length > 0) { %>
+      <div class="alerta alerta-erro" role="alert"><%= erro %></div>
+    <% } %>
+
+    <% if (artigos.length === 0) { %>
+      <div class="admin-vazio">
+        <p>Nenhum artigo cadastrado ainda.</p>
+        <a href="/admin/artigos/novo" class="btn btn-primario">Criar primeiro artigo</a>
+      </div>
+    <% } else { %>
+      <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Artigos publicados">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th scope="col">Título</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Tags</th>
+              <th scope="col">Data</th>
+              <th class="text-center">Views</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% artigos.forEach(artigo => { %>
+              <tr>
+                <td>
+                  <a href="/artigo/<%= artigo.slug %>" target="_blank" class="link-titulo">
+                    <%= artigo.titulo %>
+                  </a>
+                </td>
+                <td>
+                  <span class="badge-tipo badge-tipo-<%= artigo.tipo %>">
+                    <%= artigo.tipo === 'html' ? '📄 HTML' : '🖼 iFrame' %>
+                  </span>
+                </td>
+                <td class="texto-pequeno text-muted">
+                  <%= artigo.tags || '—' %>
+                </td>
+                <td class="texto-pequeno"><%= artigo.dataFormatada %></td>
+                <td class="text-center"><%= artigo.views %></td>
+                <td>
+                  <div class="acoes-tabela">
+                    <a href="/artigo/<%= artigo.slug %>" target="_blank"
+                       class="btn-acao btn-ver" title="Ver artigo">👁</a>
+                    <form action="/admin/artigos/excluir/<%= artigo.id %>" method="POST"
+                          data-confirm="Excluir o artigo &quot;<%= artigo.titulo %>&quot;? Esta ação não pode ser desfeita."><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="btn-acao btn-excluir" title="Excluir">Excluir</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+
+
+</body>
+</html>

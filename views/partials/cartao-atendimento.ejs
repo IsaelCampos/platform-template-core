@@ -1,0 +1,12 @@
+<label class="tipo-card">
+  <input type="radio" name="<%= nome %>" value="<%= item.id %>"<% if (publico) { %> data-tipo="<%= item.id %>" data-revisao="<%= item.revisao %>"<% } %>>
+  <span class="tipo-card-corpo">
+    <span class="tipo-card-icons">
+      <svg class="lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-13-8v4m8-4v4"/></svg>
+      <span class="tipo-card-indicador" aria-hidden="true"></span>
+    </span>
+    <strong><%= item.titulo %></strong>
+    <% if (item.descricao) { %><span class="tipo-card-descricao"><%= item.descricao %></span><% } %>
+    <span class="tipo-card-meta"><span><%= item.minutos %> min</span><% if (item.exibirPreco && item.preco) { %><span><%= item.preco %></span><% } %></span>
+  </span>
+</label>

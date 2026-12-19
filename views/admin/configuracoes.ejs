@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%=titulo%></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin-aparencia.css">
+  <link rel="stylesheet" href="/css/central-aparencia.css">
+  <link rel="stylesheet" href="/css/aparencia.css">
+  <link rel="stylesheet" href="/css/tema.css?escopo=admin&amp;previa=tipografia">
+  <style>
+    .cor-pick-wrap{display:flex;align-items:center;gap:10px;margin-top:4px}
+    .cor-pick-wrap input[type="color"]{width:48px;height:38px;border:2px solid var(--admin-borda);border-radius:8px;cursor:pointer;padding:2px;background:#fff}
+    .hex-input{flex:1;padding:8px 12px;border:2px solid var(--admin-borda);border-radius:8px;font-family:monospace;font-size:.88rem;color:var(--admin-texto);background:#f8fafc}
+    .hex-input:focus{border-color:var(--admin-primario);outline:none}
+    .cores-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-bottom:20px}
+    .cor-item{display:flex;flex-direction:column;gap:5px}
+    .cor-item label{font-weight:700;font-size:.85rem;color:var(--admin-texto)}
+    .cor-item small{font-size:.75rem;color:var(--admin-suave)}
+    .paletas-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .paleta-btn{display:flex;align-items:center;gap:8px;padding:7px 14px;border:2px solid var(--admin-borda);border-radius:8px;background:#fff;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--admin-texto);transition:all .2s}
+    .paleta-btn:hover{border-color:var(--admin-primario);transform:translateY(-1px)}
+    .paleta-btn span{width:16px;height:16px;border-radius:50%;display:inline-block;flex-shrink:0}
+  </style>
+</head>
+<body class="admin-body">
+<%- include('_nav',{activePage:'configuracoes'}) %>
+<main id="admin-conteudo" class="admin-main" tabindex="-1">
+  <div class="admin-page-header">
+    <h1>Configurações do site</h1>
+    <p>Tudo que aparece no blog público é editado aqui</p>
+  </div>
+
+  <%if(sucesso&&sucesso.length){%><div class="alerta alerta-sucesso" role="status"><%=sucesso%></div><%}%>
+  <%if(erro&&erro.length){%><div class="alerta alerta-erro" role="alert"><%=erro%></div><%}%>
+
+  <% const ordemNova = Math.min((modalidades.at(-1)?.ordem ?? -1) + 1, Number.MAX_SAFE_INTEGER);
+     const itensModalidades = [{ id: '', titulo: '', descricao: '', minutos: '', valor: '', ordem: ordemNova, ativo: true },
+       ...modalidades.filter(item => !item.arquivado), ...modalidades.filter(item => item.arquivado)]; %>
+  <form action="/admin/configuracoes" method="POST" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="_aba" value="0">
+    <nav class="admin-settings-tabs" aria-label="Categorias de configurações" role="tablist" data-settings-current="<%= aba %>">
+      <button type="button" role="tab" aria-selected="true" data-settings-tab="0">Site</button>
+      <button type="button" role="tab" aria-selected="false" data-settings-tab="1">Sobre</button>
+      <button type="button" role="tab" aria-selected="false" data-settings-tab="2">Atendimento</button>
+      <button type="button" role="tab" aria-selected="false" data-settings-tab="3">Contato</button>
+      <button type="button" role="tab" aria-selected="false" data-settings-tab="4">Redes sociais</button>
+      <button type="button" role="tab" aria-selected="false" data-settings-tab="5">Rodapé</button>
+
+      <button type="button" role="tab" aria-selected="false" data-settings-tab="7">Aparência</button>
+      <button type="button" role="tab" aria-selected="false" data-settings-tab="8">Google Sheets e Agenda</button>
+      <button type="button" role="tab" aria-selected="false" data-settings-tab="9">WhatsApp</button>
+      <button type="button" role="tab" aria-selected="false" data-settings-tab="10"><svg aria-hidden="true" class="icone-inline" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Segurança e Conexões</button>
+    </nav>
+
+    <!-- ── SITE ──────────────────────────────────────────────────────────── -->
+    <div class="form-card">
+      <h2 class="form-secao-titulo">Site</h2>
+      <div class="form-grupo"><label for="campo-site_nome">Nome do site</label><input id="campo-site_nome" type="text" name="site_nome" value="<%=cfg.site_nome||''%>" maxlength="100"></div>
+      <div class="form-grupo"><label for="campo-site_subtitulo">Título principal (Hero)</label><textarea id="campo-site_subtitulo" name="site_subtitulo" rows="2" maxlength="200"><%=cfg.site_subtitulo||''%></textarea></div>
+      <div class="form-grupo"><label for="campo-site_descricao">Subtítulo / descrição (Hero)</label><textarea id="campo-site_descricao" name="site_descricao" rows="3" maxlength="400"><%=cfg.site_descricao||''%></textarea></div>
+      <div class="form-grupo"><label for="campo-site_aba_texto">Texto "O que é ABA?" (Hero)</label><textarea id="campo-site_aba_texto" name="site_aba_texto" rows="4" maxlength="600"><%=cfg.site_aba_texto||''%></textarea></div>
+
+      <hr class="form-divisor">
+      <h3 class="form-subsecao">🖼 Foto do Hero (topo da página)</h3>
+      <div class="form-grupo foto-grupo">
+        <div class="foto-preview-wrap">
+          <%if(cfg.hero_foto){%><img src="/uploads/<%=cfg.hero_foto%>" class="foto-preview" id="hero-preview" alt="Foto Hero"><%}else{%><div class="foto-preview-placeholder" id="hero-preview">📸</div><%}%>
+          <div class="foto-acoes">
+            <label for="hero_foto" class="btn btn-secundario btn-sm" style="cursor:pointer">📷 Escolher foto do Hero</label>
+            <input type="file" id="hero_foto" name="hero_foto" accept="image/*" data-preview="hero-preview">
+            <small>Exibida no topo da página</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SOBRE ─────────────────────────────────────────────────────────── -->
+    <div class="form-card" style="margin-top:1.5rem">
+      <h2 class="form-secao-titulo">👤 Sobre Mim</h2>
+      <div class="form-grupo foto-grupo">
+        <p class="form-subsecao">🖼 Foto da seção "Sobre Mim"</p>
+        <div class="foto-preview-wrap">
+          <%if(cfg.sobre_foto){%><img src="/uploads/<%=cfg.sobre_foto%>" class="foto-preview" id="foto-preview" alt="Foto Sobre"><%}else{%><div class="foto-preview-placeholder" id="foto-preview">P</div><%}%>
+          <div class="foto-acoes">
+            <label for="sobre_foto" class="btn btn-secundario btn-sm" style="cursor:pointer">📷 Escolher foto</label>
+            <input type="file" id="sobre_foto" name="sobre_foto" accept="image/*" data-preview="foto-preview">
+            <small>Foto circular na seção Sobre</small>
+          </div>
+        </div>
+      </div>
+      <div class="form-grupo"><label for="campo-sobre_nome">Nome</label><input id="campo-sobre_nome" type="text" name="sobre_nome" value="<%=cfg.sobre_nome||''%>" maxlength="150"></div>
+      <div class="form-grupo"><label for="campo-sobre_bio">Biografia</label><textarea id="campo-sobre_bio" name="sobre_bio" rows="5" maxlength="1000"><%=cfg.sobre_bio||''%></textarea></div>
+      <div class="form-grupo"><label for="campo-sobre_abordagem">Abordagem</label><input id="campo-sobre_abordagem" type="text" name="sobre_abordagem" value="<%=cfg.sobre_abordagem||''%>" maxlength="200"></div>
+      <div class="form-grupo"><label for="campo-sobre_especialidades">Especialidades (separe com • )</label><input id="campo-sobre_especialidades" type="text" name="sobre_especialidades" value="<%=cfg.sobre_especialidades||''%>" maxlength="200"></div>
+      <div class="form-grupo"><label for="campo-sobre_publico">Público atendido</label><input id="campo-sobre_publico" type="text" name="sobre_publico" value="<%=cfg.sobre_publico||''%>" maxlength="150"></div>
+      <div class="form-grupo"><label for="campo-sobre_modalidades">Modalidades</label><input id="campo-sobre_modalidades" type="text" name="sobre_modalidades" value="<%=cfg.sobre_modalidades||''%>" maxlength="150"></div>
+    </div>
+
+    <!-- ── AGENDAMENTO / PAGAMENTOS ──────────────────────────────────────── -->
+    <div class="form-card" style="margin-top:1.5rem">
+      <h2 class="form-secao-titulo">💳 Agendamento & Pagamentos</h2>
+      <div class="form-grupo"><label for="campo-agendamento_titulo">Título da seção de agendamento</label><input id="campo-agendamento_titulo" type="text" name="agendamento_titulo" value="<%=cfg.agendamento_titulo||''%>" maxlength="100"></div>
+      <div class="form-grupo"><label for="campo-agendamento_desc">Descrição do atendimento</label><textarea id="campo-agendamento_desc" name="agendamento_desc" rows="3" maxlength="400"><%=cfg.agendamento_desc||''%></textarea></div>
+      <hr class="form-divisor">
+      <div class="form-grupo">
+        <label for="campo-pagamento_provedor">Forma de pagamento ativa</label>
+        <select id="campo-pagamento_provedor" name="pagamento_provedor">
+          <option value="pix_manual" <%= (cfg.pagamento_provedor||'pix_manual')==='pix_manual' ? 'selected' : '' %>>PIX manual atual</option>
+          <option value="mercadopago" <%= cfg.pagamento_provedor==='mercadopago' ? 'selected' : '' %>>Mercado Pago com confirmação automática</option>
+          <option value="stripe" <%= cfg.pagamento_provedor==='stripe' ? 'selected' : '' %>>Stripe com confirmação automática</option>
+        </select>
+        <small>Somente o método selecionado aparece no site público.</small>
+      </div>
+      <p class="form-hint">🔑 PIX manual — usado quando o admin escolher a opção PIX manual atual</p>
+      <div class="admin-grid">
+        <div class="form-grupo"><label for="campo-pix_chave">Chave PIX</label><input id="campo-pix_chave" type="text" name="pix_chave" value="<%=cfg.pix_chave||''%>" maxlength="200" placeholder="E-mail, celular, CPF..."></div>
+        <div class="form-grupo"><label for="campo-pix_beneficiario">Nome do beneficiário</label><input id="campo-pix_beneficiario" type="text" name="pix_beneficiario" value="<%=cfg.pix_beneficiario||''%>" maxlength="150"></div>
+        <div class="form-grupo"><label for="campo-pix_banco">Banco</label><input id="campo-pix_banco" type="text" name="pix_banco" value="<%=cfg.pix_banco||''%>" maxlength="100"></div>
+        <div class="form-grupo"><label for="campo-pix_cidade">Cidade (sem acentos)</label><input id="campo-pix_cidade" type="text" name="pix_cidade" value="<%=cfg.pix_cidade||''%>" maxlength="60" placeholder="Sao Paulo"></div>
+      </div>
+      <hr class="form-divisor">
+      <p class="form-hint">⚡ Stripe — checkout hospedado com confirmação automática por webhook</p>
+      <div class="admin-grid">
+        <div class="form-grupo"><label for="campo-stripe_publishable_key">Publishable Key</label><input id="campo-stripe_publishable_key" type="text" name="stripe_publishable_key" value="<%=cfg.stripe_publishable_key||''%>" maxlength="255" placeholder="pk_live_... ou pk_test_..."></div>
+        <div class="form-grupo"><label for="campo-stripe_secret_key">Secret Key</label><input id="campo-stripe_secret_key" type="password" autocomplete="new-password" name="stripe_secret_key" value="" maxlength="255" placeholder="sk_live_... ou sk_test_..."></div>
+        <div class="form-grupo" style="grid-column:1 / -1"><label for="campo-stripe_webhook_secret">Webhook Secret</label><input id="campo-stripe_webhook_secret" type="password" autocomplete="new-password" name="stripe_webhook_secret" value="" maxlength="255" placeholder="whsec_..."></div>
+      </div>
+      <hr class="form-divisor">
+      <p class="form-hint">🟦 Mercado Pago — Checkout Pro com confirmação automática</p>
+      <div class="admin-grid">
+        <div class="form-grupo"><label for="campo-mercadopago_ativo">Integração</label><select id="campo-mercadopago_ativo" name="mercadopago_ativo"><option value="1" <%= (cfg.mercadopago_ativo||'1')==='1'?'selected':'' %>>Ativa</option><option value="0" <%= cfg.mercadopago_ativo==='0'?'selected':'' %>>Desativada</option></select></div>
+        <div class="form-grupo"><label for="campo-mercadopago_ambiente">Ambiente</label><select id="campo-mercadopago_ambiente" name="mercadopago_ambiente"><option value="teste" <%= (cfg.mercadopago_ambiente||'teste')==='teste'?'selected':'' %>>Teste</option><option value="producao" <%= cfg.mercadopago_ambiente==='producao'?'selected':'' %>>Produção</option></select></div>
+        <div class="form-grupo"><label for="campo-mercadopago_api">Integração Checkout Pro</label><select id="campo-mercadopago_api" name="mercadopago_api"><option value="orders" <%= (cfg.mercadopago_api||'orders')==='orders'?'selected':'' %>>Orders API</option><option value="preferences" <%= cfg.mercadopago_api==='preferences'?'selected':'' %>>Preferences (legado)</option></select></div>
+        <div class="form-grupo"><label for="campo-mercadopago_access_token_teste">Access Token de teste</label><input id="campo-mercadopago_access_token_teste" type="password" autocomplete="new-password" name="mercadopago_access_token_teste" value="" maxlength="255" placeholder="Deixe vazio para preservar"><small class="credencial-status" role="status"><%= cfg.mercadopago_access_token_teste ? 'Configurado.' : 'Não configurado.' %></small></div>
+        <div class="form-grupo"><label for="campo-mercadopago_access_token_producao">Access Token de produção</label><input id="campo-mercadopago_access_token_producao" type="password" autocomplete="new-password" name="mercadopago_access_token_producao" value="" maxlength="255" placeholder="Deixe vazio para preservar"><small class="credencial-status" role="status"><%= cfg.mercadopago_access_token_producao ? 'Configurado.' : 'Não configurado.' %></small></div>
+        <div class="form-grupo"><label for="campo-mercadopago_webhook_secret_teste">Assinatura secreta do webhook (teste)</label><input id="campo-mercadopago_webhook_secret_teste" type="password" autocomplete="new-password" name="mercadopago_webhook_secret_teste" value="" maxlength="255" placeholder="Deixe vazio para preservar"></div>
+        <div class="form-grupo"><label for="campo-mercadopago_webhook_secret_producao">Assinatura secreta do webhook (produção)</label><input id="campo-mercadopago_webhook_secret_producao" type="password" autocomplete="new-password" name="mercadopago_webhook_secret_producao" value="" maxlength="255" placeholder="Deixe vazio para preservar"></div>
+        <div class="form-grupo"><label for="campo-mercadopago_access_token">Access Token legado</label><input id="campo-mercadopago_access_token" type="password" autocomplete="new-password" name="mercadopago_access_token" value="" maxlength="255" placeholder="Preservado para instalações antigas"><small class="credencial-status" role="status"><%= cfg.mercadopago_access_token ? 'Configurado — preenchimento vazio preserva o token atual.' : 'Não configurado.' %></small></div>
+        <% for (const [ambiente, nome] of [['teste', 'teste'], ['producao', 'produção']]) {
+          const chave = 'mercadopago_pix_' + ambiente; %>
+          <div class="form-grupo">
+            <label for="campo-<%= chave %>">Pix Mercado Pago — <%= nome %></label>
+            <select id="campo-<%= chave %>" name="<%= chave %>">
+              <option value="0" <%= cfg[chave] !== '1' ? 'selected' : '' %>>Desativado</option>
+              <option value="1" <%= cfg[chave] === '1' ? 'selected' : '' %>>Ativar (conta e aplicativo habilitados para Pix)</option>
+            </select>
+            <small>Requer Orders, chave Pix da conta recebedora, HTTPS público e credenciais e Webhook Orders desse ambiente. O Pix de teste não equivale a um pagamento real.</small>
+          </div>
+        <% } %>
+        <div class="form-grupo"><label for="campo-mercadopago_checkout_tipo">Modo do checkout (formulários legados)</label>
+          <select id="campo-mercadopago_checkout_tipo" name="mercadopago_checkout_tipo">
+            <option value="todos" <%= (cfg.mercadopago_checkout_tipo||'todos')==='todos' ? 'selected' : '' %>>Checkout Pro com meios disponíveis</option>
+            <option value="pix" <%= cfg.mercadopago_checkout_tipo==='pix' ? 'selected' : '' %>>Priorizar fluxo automático de PIX</option>
+          </select>
+        </div>
+        <div class="form-grupo"><label for="campo-mercadopago_binary_mode">Binary Mode</label>
+          <select id="campo-mercadopago_binary_mode" name="mercadopago_binary_mode">
+            <option value="0" <%= (cfg.mercadopago_binary_mode||'0')==='0' ? 'selected' : '' %>>Não</option>
+            <option value="1" <%= cfg.mercadopago_binary_mode==='1' ? 'selected' : '' %>>Sim</option>
+          </select>
+          <small>Quando ativo, o Mercado Pago tende a evitar estados intermediários.</small>
+        </div>
+      </div>
+      <section id="modalidades">
+        <hr class="form-divisor">
+        <h3>Modalidades de atendimento</h3>
+        <p class="form-hint">As modalidades ativas aparecem na ordem indicada. Arquivar retira a opção do site sem alterar consultas anteriores.</p>
+        <% for (const arquivado of [false, true]) { %>
+          <section aria-label="<%= arquivado ? 'Modalidades arquivadas' : 'Catálogo atual' %>">
+            <h4><%= arquivado ? 'Modalidades arquivadas' : 'Catálogo atual' %></h4>
+            <% if (arquivado && !modalidades.some(item => item.arquivado)) { %><p class="form-hint">Nenhuma modalidade arquivada.</p><% } %>
+            <% for (const [index, item] of itensModalidades.entries()) {
+              if (!!item.arquivado !== arquivado) continue; %>
+              <%- include('_modalidade', { item, index, bloqueada: bloqueiosModalidades.has(item.id), tentativa: edicaoModalidade?.id === item.id ? edicaoModalidade.dados : null }) %>
+            <% } %>
+          </section>
+        <% } %>
+      </section>
+    </div>
+
+    <!-- ── CONTATO ───────────────────────────────────────────────────────── -->
+    <div class="form-card" style="margin-top:1.5rem">
+      <h2 class="form-secao-titulo">📞 Contato</h2>
+      <div class="form-grupo"><label for="campo-contato_telefone">Telefone / WhatsApp</label><input id="campo-contato_telefone" type="text" name="contato_telefone" value="<%=cfg.contato_telefone||''%>" maxlength="50"></div>
+      <div class="form-grupo"><label for="campo-contato_email">E-mail público</label><input id="campo-contato_email" type="email" name="contato_email" value="<%=cfg.contato_email||''%>" maxlength="200"></div>
+      <div class="form-grupo"><label for="campo-contato_horario">Horários <small>(separe com |)</small></label><input id="campo-contato_horario" type="text" name="contato_horario" value="<%=cfg.contato_horario||''%>" maxlength="300" placeholder="Segunda a Sexta: 8h às 20h | Sábado: 8h às 14h"></div>
+    </div>
+
+    <!-- ── REDES SOCIAIS ─────────────────────────────────────────────────── -->
+    <div class="form-card" style="margin-top:1.5rem">
+      <h2 class="form-secao-titulo">📱 Redes Sociais</h2>
+      <div class="form-grupo"><label for="campo-rs_instagram">Instagram (URL completa)</label><input id="campo-rs_instagram" type="url" name="rs_instagram" value="<%=cfg.rs_instagram||''%>" placeholder="https://instagram.com/seuperfil"></div>
+      <div class="form-grupo"><label for="campo-rs_facebook">Facebook (URL completa)</label><input id="campo-rs_facebook" type="url" name="rs_facebook" value="<%=cfg.rs_facebook||''%>" placeholder="https://facebook.com/seuperfil"></div>
+      <div class="form-grupo"><label for="campo-rs_linkedin">LinkedIn (URL completa)</label><input id="campo-rs_linkedin" type="url" name="rs_linkedin" value="<%=cfg.rs_linkedin||''%>" placeholder="https://linkedin.com/in/seuperfil"></div>
+      <div class="form-grupo"><label for="campo-rs_whatsapp">WhatsApp (apenas números com DDD)</label><input id="campo-rs_whatsapp" type="text" name="rs_whatsapp" value="<%=cfg.rs_whatsapp||''%>" placeholder="11999999999"></div>
+    </div>
+
+    <!-- ── FOOTER ────────────────────────────────────────────────────────── -->
+    <div class="form-card" style="margin-top:1.5rem">
+      <h2 class="form-secao-titulo">🦶 Rodapé</h2>
+      <div class="form-grupo"><label for="campo-footer_descricao">Descrição do rodapé</label><textarea id="campo-footer_descricao" name="footer_descricao" rows="3" maxlength="400"><%=cfg.footer_descricao||''%></textarea></div>
+    </div>
+
+    <div class="form-card" hidden></div>
+    <div class="form-card" hidden></div>
+    <div class="form-card" hidden></div>
+
+    <div class="form-card" data-settings-anchor="whatsapp">
+      <h2 class="form-secao-titulo">WhatsApp</h2>
+      <dl class="integracao-modos">
+        <div><dt>Envio manual (wa.me)</dt><dd><%= cfg.notificacoes_whatsapp_ativado === '1' ? 'Ativado' : 'Desativado' %>. A conversa é aberta com o texto preparado; a pessoa responsável envia pelo WhatsApp.</dd></div>
+        <div><dt>Envio automático</dt><dd><%= cloud.pronto ? 'Ativado e habilitado para a fila.' : 'Envio automático não habilitado.' %>
+          <%= cloud.configurado ? 'Credenciais oficiais configuradas.' : 'Credenciais oficiais incompletas ou ilegíveis.' %>
+          <%= cloud.conexao ? 'Último teste de leitura aprovado.' : 'Sem teste de leitura aprovado nesta configuração.' %>
+          <%= cloud.webhook ? 'Webhook verificado.' : 'Webhook não verificado.' %>
+          <%= cloud.retorno ? 'Já houve retorno assinado da Meta.' : 'Sem retorno assinado registrado.' %></dd></div>
+      </dl>
+      <div class="form-grupo">
+        <label for="whatsapp-modo">Modo de funcionamento</label>
+        <select id="whatsapp-modo" name="modo" form="whatsapp-cloud">
+          <% for (const [value,label] of Object.entries({desativado:'Desativado',manual:'Manual via wa.me',automatico:'Automático via API oficial',hibrido:'Híbrido: manual e automático'})) { %>
+            <option value="<%= value %>" <%= cloud.modo === value ? 'selected' : '' %>><%= label %></option>
+          <% } %>
+        </select>
+        <small><%= whatsappAcompanhamento ? 'Link de acompanhamento disponível.' : 'Configure a URL pública HTTPS para incluir o acompanhamento.' %></small>
+      </div>
+      <div class="admin-grid">
+        <div class="form-grupo"><label for="wa-phone">Phone Number ID</label><input id="wa-phone" name="phone_id" form="whatsapp-cloud" inputmode="numeric" maxlength="30" value="<%= cloud.phone_id || '' %>"></div>
+        <div class="form-grupo"><label for="wa-waba">WhatsApp Business Account ID</label><input id="wa-waba" name="waba_id" form="whatsapp-cloud" inputmode="numeric" maxlength="30" value="<%= cloud.waba_id || '' %>"></div>
+      </div>
+      <% const rotulos = { access_token: 'Access Token', app_secret: 'App Secret', verify_token: 'Verify Token' }; %>
+      <% for (const segredo of cloud.segredos) { %>
+        <div class="form-grupo">
+          <label for="wa-<%= segredo.campo %>"><%= rotulos[segredo.campo] %></label>
+          <input id="wa-<%= segredo.campo %>" type="password" name="<%= segredo.campo %>" form="whatsapp-cloud" autocomplete="new-password" maxlength="4096" placeholder="Vazio preserva o valor salvo">
+          <small><%= segredo.legivel ? 'Configurado' : segredo.presente ? 'Armazenado, mas ilegível com a chave atual' : 'Não configurado' %>.</small>
+          <% if (segredo.presente) { %><label class="wa-opcao"><input type="checkbox" name="remover_<%= segredo.campo %>" value="1" form="whatsapp-cloud"> Remover este segredo ao salvar</label><% } %>
+        </div>
+      <% } %>
+      <div class="form-grupo"><label for="wa-webhook">URL do webhook</label>
+        <input id="wa-webhook" type="text" readonly value="<%= cloud.url %>" placeholder="Configure a URL pública HTTPS">
+      </div>
+      <h3>Templates da API oficial</h3>
+      <p class="form-hint">Use templates administrativos aprovados na categoria utilidade. Informe o nome exato no WhatsApp Manager, o idioma e a ordem dos parâmetros do corpo. Não inclua informações clínicas ou financeiras.</p>
+      <% for (const [evento, rotulo] of Object.entries(cloudEventos)) { const regra = cloud.regras[evento] || {}; %>
+        <fieldset class="presentation-field">
+          <legend><%= rotulo %></legend>
+          <label class="wa-opcao"><input type="checkbox" name="ativo_<%= evento %>" value="1" form="whatsapp-cloud" <%= regra.ativo ? 'checked' : '' %>> Ativar</label>
+          <div class="admin-grid">
+            <div class="form-grupo"><label for="wa-modelo-<%= evento %>">Nome aprovado</label><input id="wa-modelo-<%= evento %>" name="modelo_<%= evento %>" form="whatsapp-cloud" maxlength="128" value="<%= regra.modelo || '' %>"></div>
+            <div class="form-grupo"><label for="wa-idioma-<%= evento %>">Idioma</label><input id="wa-idioma-<%= evento %>" name="idioma_<%= evento %>" form="whatsapp-cloud" maxlength="6" value="<%= regra.idioma || 'pt_BR' %>"></div>
+            <div class="form-grupo"><label for="wa-params-<%= evento %>">Parâmetros</label>
+              <select id="wa-params-<%= evento %>" name="parametros_<%= evento %>" form="whatsapp-cloud">
+                <% for (const [valor,texto] of Object.entries({'':'Nenhum',data:'Data',horario:'Horário','data,horario':'Data, depois horário','horario,data':'Horário, depois data'})) { %>
+                  <option value="<%= valor %>" <%= (regra.parametros || []).join(',') === valor ? 'selected' : '' %>><%= texto %></option>
+                <% } %>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+      <% } %>
+      <div class="form-acoes">
+        <button type="submit" form="whatsapp-cloud" class="btn btn-primario">Salvar modo e API</button>
+        <button type="submit" form="whatsapp-teste" class="btn btn-secundario">Testar conexão sem envio</button>
+      </div>
+      <h3>Textos para envio manual e antecedência</h3>
+      <p class="form-hint">Variáveis: {{nome}} (primeiro nome), {{nome_completo}}, {{consultorio}}, {{profissional}}, {{data}}, {{horario}}, {{duracao}}, {{valor}}, {{pagamento_status}} e {{link}}. Não inclua dados clínicos ou credenciais.</p>
+      <div data-wa-sample="<%= JSON.stringify(amostraWhatsApp) %>">
+      <% Object.entries(modelosWhatsApp).forEach(([evento, [rotulo, padrao]]) => {
+        const chave = 'notificacoes_whatsapp_template_' + evento; %>
+        <div class="form-grupo">
+          <label for="campo-<%= chave %>"><%= rotulo %></label>
+          <textarea id="campo-<%= chave %>" name="<%= chave %>" rows="3" maxlength="500"><%= cfg[chave] || padrao %></textarea>
+          <button type="button" class="btn btn-secundario" data-wa-default="<%= padrao %>">Restaurar padrão</button>
+          <button type="button" class="btn btn-secundario" data-wa-sample-preview>Ver exemplo</button>
+          <output class="wa-sample-output" aria-live="polite"></output>
+        </div>
+      <% }) %>
+      </div>
+      <div class="form-grupo">
+        <label for="campo-notificacoes_whatsapp_lembrete_minutos">Minutos de antecedência do lembrete</label>
+        <input id="campo-notificacoes_whatsapp_lembrete_minutos" type="number" name="notificacoes_whatsapp_lembrete_minutos" value="<%= cfg.notificacoes_whatsapp_lembrete_minutos || '60' %>" min="1" max="10080">
+      </div>
+      <small>Webhook legado (não utilizado): URL <%= cfg.notificacoes_whatsapp_webhook_url ? 'preservada' : 'não cadastrada' %>; token <%= cfg.notificacoes_whatsapp_webhook_token ? 'preservado' : 'não cadastrado' %>. Nenhum deles é necessário para o envio manual.</small>
+    </div>
+    <!-- ── BOTÃO SALVAR (dentro do form) ────────────────────────────────── -->
+    <div class="form-acoes" data-settings-save-main style="margin-top:1.5rem;padding-top:0">
+      <button type="submit" class="btn btn-primario">Salvar todas as configurações</button>
+    </div>
+
+  </form><!-- FIM DO FORMULÁRIO ÚNICO -->
+  <%- include('_visual-central', {cfg: cfgVisual}) %>
+  <% for (const grupo of Object.keys(central.grupos)) {
+    const destino = grupo === 'tipografia' ? '/admin/configuracoes/tipografia' : '/admin/configuracoes/aparencia/' + grupo;
+    for (const acao of ['configuracoes', 'restaurar']) { %>
+      <form id="<%= acao %>-<%= grupo %>" action="<%= destino %>" method="post" data-visual-grupo="<%= grupo %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="revisao" value="<%= visual.revisao %>">
+        <% if (acao === 'restaurar') { %><input type="hidden" name="acao" value="restaurar"><% } %>
+      </form>
+    <% } %>
+  <% } %>
+  <% for (const [index, item] of itensModalidades.entries()) { %>
+    <form id="modalidade-<%= index %>" action="/admin/configuracoes/modalidades" method="post" data-modalidade-form>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="id" value="<%= item.id %>">
+    </form>
+    <% if (item.id && !bloqueiosModalidades.has(item.id)) { %>
+      <form id="excluir-modalidade-<%= index %>" action="/admin/configuracoes/modalidades" method="post" data-modalidade-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="id" value="<%= item.id %>">
+        <input type="hidden" name="acao" value="excluir">
+      </form>
+    <% } %>
+  <% } %>
+  <form id="configuracoes-sheets" action="/admin/configuracoes" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="_aba" value="8">
+  </form>
+  <div class="settings-card-stack" data-settings-panel="8">
+    <section class="form-card integracoes-admin">
+      <h2 class="form-secao-titulo"><svg aria-hidden="true" class="icone-inline" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 12h8M8 16h8m-4-4v4"/></svg> Google Sheets</h2>
+      <p>Exporte dados de contato apenas para planilhas com acesso restrito. Para apagar dados já exportados, desative o campo e confirme a reconstrução em Estatísticas.</p>
+      <% for (const [campo, rotulo] of [['nome', 'Nome'], ['email', 'E-mail'], ['telefone', 'Telefone']]) { %>
+        <% const chave = 'google_sheets_exportar_' + campo; %>
+        <div class="form-grupo">
+          <label for="campo-<%= chave %>">Exportar <%= rotulo %></label>
+          <select id="campo-<%= chave %>" name="<%= chave %>" form="configuracoes-sheets">
+            <option value="0" <%= cfg[chave] !== '1' ? 'selected' : '' %>>Não</option>
+            <option value="1" <%= cfg[chave] === '1' ? 'selected' : '' %>>Sim</option>
+          </select>
+        </div>
+      <% } %>
+      <div class="form-grupo">
+        <label for="campo-google_sheets_ativado">Sincronização dos agendamentos</label>
+        <select id="campo-google_sheets_ativado" name="google_sheets_ativado" form="configuracoes-sheets">
+          <option value="0" <%= !googleSheets.ativo ? 'selected' : '' %>>Desativada</option>
+          <option value="1" <%= googleSheets.ativo ? 'selected' : '' %>>Ativada</option>
+        </select>
+        <small>Planilha: <%= googleSheets.destino ? 'identificador configurado' : 'falta configurar o identificador' %>.
+          Conta de serviço: <%= googleSheets.credencial ? 'arquivo presente; acesso não verificado' : 'falta configurar o arquivo de credenciais' %>.</small>
+      </div>
+      <a href="/admin/notificacoes">Consultar sincronização e retentativas</a>
+      <div class="form-acoes"><button type="submit" form="configuracoes-sheets" class="btn btn-primario">Salvar Google Sheets</button></div>
+    </section>
+    <section class="form-card" id="google-calendar" aria-labelledby="calendar-title">
+      <h2 id="calendar-title" class="form-secao-titulo"><svg aria-hidden="true" class="icone-inline" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> Google Agenda</h2>
+      <p><%= googleCalendar.credencial ? (googleCalendar.propria ? 'Credencial independente configurada.' : 'Credencial de arquivo configurada.') : 'Sem credencial ativa.' %></p>
+      <p>Compartilhe o calendário com a conta de serviço e conceda permissão para editar eventos. A credencial desta seção não altera o Google Sheets.</p>
+      <form action="/admin/configuracoes/calendar" method="post" autocomplete="off">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="form-grupo"><label for="calendar-id">ID do calendário</label><input id="calendar-id" name="calendar_id" maxlength="320" value="<%= googleCalendar.id %>"></div>
+        <div class="form-grupo"><label for="calendar-credencial">Nova credencial JSON (em branco para manter)</label><textarea id="calendar-credencial" name="credencial" rows="3" maxlength="16000" spellcheck="false"></textarea></div>
+        <div class="form-acoes">
+          <button class="btn btn-primario" name="acao" value="salvar">Salvar Agenda</button>
+          <button class="btn btn-secundario" name="acao" value="testar">Testar configuração salva</button>
+        </div>
+      </form>
+      <form action="/admin/configuracoes/calendar" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="calendar_id" value="<%= googleCalendar.id %>">
+        <label><input type="checkbox" name="confirmar" value="1" required> Confirmo a remoção da credencial ativa</label>
+        <button class="btn btn-perigo" name="acao" value="remover">Remover credencial</button>
+      </form>
+    </section>
+  </div>
+  <form id="whatsapp-cloud" action="/admin/configuracoes/whatsapp" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  </form>
+  <form id="whatsapp-teste" action="/admin/configuracoes/whatsapp/testar" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  </form>
+
+  <div class="settings-card-stack" data-settings-panel="10">
+    <section class="form-card credenciais-card">
+      <h2 class="form-secao-titulo">Credenciais e conexões</h2>
+      <p class="form-hint">Os segredos nunca são exibidos. Campos vazios preservam credenciais existentes.</p>
+      <div class="credenciais-status-grid">
+        <% const mp = [['Access Token', 'mercadopago_access_token'], ['Assinatura do webhook', 'mercadopago_webhook_secret']];
+           const grupos = [
+             ['Mercado Pago — teste', mp.map(([nome, chave]) => [nome, chave + '_teste'])],
+             ['Mercado Pago — produção', mp.map(([nome, chave]) => [nome, chave + '_producao'])],
+             ['Mercado Pago — legado', mp],
+             ['Stripe', [['Secret Key', 'stripe_secret_key'], ['Assinatura do webhook', 'stripe_webhook_secret']]],
+             ['WhatsApp — legado', [['Token do webhook', 'notificacoes_whatsapp_webhook_token']]],
+           ]; %>
+        <% for (const [servico, campos] of grupos) { %>
+          <section class="credencial-grupo">
+            <h3><%= servico %></h3>
+            <% for (const [nome, chave] of campos) { %>
+              <div class="credencial-item">
+                <p><%= nome %>: <strong><%= cfg[chave] ? 'Configurado' : 'Não configurado' %></strong></p>
+                <% if (cfg[chave]) { %>
+                  <form action="/admin/configuracoes/credencial" method="POST" data-confirm="Remover <%= nome %> de <%= servico %>? A integração pode ser interrompida.">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="acao" value="remover">
+                    <input type="hidden" name="chave" value="<%= chave %>">
+                    <button type="submit" class="btn btn-secundario" aria-label="Remover <%= nome %> de <%= servico %>">Remover</button>
+                  </form>
+                <% } %>
+              </div>
+            <% } %>
+          </section>
+        <% } %>
+      </div>
+      <form action="/admin/configuracoes/testar-integracao" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="provedor" value="mercadopago">
+        <button type="submit" class="btn btn-secundario">Testar Mercado Pago (<%= cfg.mercadopago_ambiente === 'producao' ? 'produção' : 'teste' %>)</button>
+      </form>
+    </section>
+
+    <section class="form-card">
+      <h2 class="form-secao-titulo"><svg aria-hidden="true" class="icone-inline" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Alterar senha</h2>
+      <form action="/admin/senha" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="form-grupo"><label for="campo-senha_atual">Senha atual</label><input id="campo-senha_atual" type="password" name="senha_atual" autocomplete="current-password" required></div>
+        <div class="form-grupo"><label for="campo-nova_senha">Nova senha (mín. 14 caracteres)</label><input id="campo-nova_senha" type="password" name="nova_senha" autocomplete="new-password" required minlength="14"></div>
+        <div class="form-grupo"><label for="campo-confirmar_senha">Confirmar nova senha</label><input id="campo-confirmar_senha" type="password" name="confirmar_senha" autocomplete="new-password" required></div>
+        <div class="form-acoes"><button type="submit" class="btn btn-primario">Alterar senha</button></div>
+      </form>
+    </section>
+  </div>
+
+</main>
+
+<script src="/js/admin-configuracoes.js" defer></script>
+<script src="/js/admin-tipografia.js" defer></script>
+<script src="/js/admin-aparencia.js" defer></script>
+<script src="/js/central-aparencia.js" defer></script>
+<script src="/js/admin-whatsapp-manual.js" defer></script>
+</body>
+</html>

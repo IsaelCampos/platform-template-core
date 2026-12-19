@@ -1,0 +1,20 @@
+.wa-tel,.wa-menu button {
+  display:inline-flex; align-items:center; gap:5px; cursor:pointer; border:0;
+  background:transparent; color:#11674f; font-weight:600; font-size:.82rem; line-height:1.35; font-family:inherit;
+  padding:4px 0; border-radius:7px;
+}
+.wa-tel svg,.wa-menu svg { width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.wa-menu {
+  position:fixed; inset:auto; margin:0; box-sizing:border-box; width:min(355px,100vw - 24px);
+  max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; padding:8px;
+  background:white; color:#203449; border:1px solid #dae4e1; border-radius:14px;
+  box-shadow:0 12px 40px #132f4830; white-space:normal; text-align:left; font-size:.86rem;
+}
+.wa-menu strong,.wa-menu footer,.wa-menu p { display:block; padding:8px 10px; margin:0; overflow-wrap:anywhere }
+.wa-menu button { display:flex; width:100%; gap:10px; text-align:left; min-height:40px; padding:7px 10px; font-size:.82rem; font-weight:600 }
+.wa-menu button:disabled { color:#586777; background:#f6f8fa; cursor:not-allowed; margin-top:2px }
+.wa-menu small,.wa-menu footer { display:block; font-size:.75rem; line-height:1.45; font-weight:400 }
+.wa-menu footer { margin-top:6px; border-top:1px solid #dae4e1 }
+.wa-menu a { color:#11674f; text-decoration:underline }
+.wa-tel:hover,.wa-menu button:enabled:hover { background:#e4f5ed }
+.wa-tel:focus-visible,.wa-menu button:focus-visible { outline:2px solid #11674f }

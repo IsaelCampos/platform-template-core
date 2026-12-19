@@ -1,0 +1,52 @@
+/* A prévia possui viewport próprio; a escala é só para encaixe no painel. */
+.visual-central { min-inline-size:0; max-inline-size:none; }
+.visual-central[hidden] { display:none; }
+.visual-central :is(input:not([type="checkbox"],[type="radio"],[type="color"]),select,textarea) { max-inline-size:100%; }
+.visual-central textarea { inline-size:100%; }
+.visual-central form { min-inline-size:0; margin-block:.5rem; }
+.visual-central label:not(.presentation-option label) { overflow-wrap:anywhere; }
+.visual-layout { display:grid; grid-template-columns:minmax(8rem, .46fr) minmax(0, 1.2fr) minmax(0, 1.35fr); gap:clamp(.75rem,2vw,1.5rem); }
+.visual-edicao,.visual-previa { min-inline-size:0; }
+.visual-acoes,.visual-inline { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; }
+.visual-acoes { border-block-end:1px solid var(--admin-borda); padding-block-end:.8rem; margin-block-end:1rem; }
+.visual-acoes h2,.visual-previa h3 { margin:0; }
+.visual-nav { display:grid; align-content:start; gap:.1rem; }
+.visual-nav a,.visual-central summary { display:block; padding:.55rem .3rem; min-block-size:44px; color:inherit; overflow-wrap:anywhere; }
+.visual-central summary { display:list-item; cursor:pointer; font-weight:700; }
+.visual-central summary.btn { display:inline-flex; padding-inline:1rem; }
+.visual-central :is(a,button,summary,input,select,textarea):focus-visible { outline:2px solid var(--admin-primario); outline-offset:2px; }
+.visual-central p { overflow-wrap:anywhere; }
+.visual-central .btn { min-block-size:44px; white-space:normal; }
+.visual-confirmacao { max-inline-size:34rem; padding:.25rem; }
+.visual-confirmacao label { display:block; }
+.visual-presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.75rem; }
+.visual-preset { min-inline-size:0; border:1px solid var(--admin-borda); border-radius:.6rem; padding:.65rem; }
+.visual-preset label { display:block; margin:.4rem 0; }
+.visual-preset p { margin:.5rem 0; }
+.visual-mini { min-block-size:5rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.7rem; background:var(--mini-fundo); color:var(--mini-titulo); border-radius:.4rem; }
+.visual-mini strong { font-family:var(--mini-fonte),serif; line-height:1.1; }
+.visual-mini span { inline-size:2rem; aspect-ratio:1; border-radius:50%; background:var(--mini-destaque); flex:none; }
+.visual-mini[data-hero="invertido"] { flex-direction:row-reverse; }
+.visual-mini[data-hero="centralizado"] { flex-direction:column; text-align:center; }
+.visual-paleta { display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0; }
+.visual-paleta span { inline-size:1.15rem; block-size:1.15rem; border-radius:50%; border:1px solid var(--admin-borda); }
+.visual-historico { padding-inline-start:1.2rem; }
+.visual-historico li { margin-block:.85rem; }
+.visual-janela { position:relative; overflow:hidden; inline-size:100%; background:var(--admin-fundo,#f3f4f6); border:1px solid var(--admin-borda); min-block-size:8rem; }
+.visual-janela iframe { display:block; position:absolute; inset-inline-start:0; inset-block-start:0; border:0; max-inline-size:none; transform-origin:top left; }
+.visual-central .cores-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.visual-central .hex-input { min-inline-size:0; inline-size:100%; }
+.visual-central :is(.admin-grid,.presentation-grid) { grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.visual-voltar { display:none; }
+@media (max-width:1100px) {
+  .visual-layout { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .visual-nav { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:.1rem .55rem; }
+}
+@media (max-width:750px) {
+  .visual-layout { grid-template-columns:minmax(0,1fr); }
+  .visual-nav { grid-column:auto; }
+  .visual-voltar { display:inline-flex; }
+}
+.visual-icone { inline-size:1em; block-size:1em; vertical-align:-.13em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+.visual-edicao > .aparencia-grupo { padding-block:.2rem; }
+@media (min-width:1101px) { .visual-previa { position:sticky; top:1rem; align-self:start; } }

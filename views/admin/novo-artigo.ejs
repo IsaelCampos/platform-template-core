@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <style>
+    /* Editor visual */
+    .editor-toolbar { display:flex; flex-wrap:wrap; gap:4px; padding:10px; background:#f8fafc; border:2px solid var(--admin-borda); border-bottom:none; border-radius:10px 10px 0 0; }
+    .editor-toolbar button { padding:6px 12px; border:1px solid var(--admin-borda); border-radius:6px; background:#fff; cursor:pointer; font-size:.82rem; font-weight:600; color:var(--admin-texto); transition:all .15s; white-space:nowrap; }
+    .editor-toolbar button:hover { background:var(--admin-primario); color:#fff; border-color:var(--admin-primario); }
+    .editor-toolbar .sep { width:1px; background:var(--admin-borda); margin:0 4px; }
+    .editor-area { min-height:380px; max-height:600px; overflow-y:auto; padding:20px; border:2px solid var(--admin-borda); border-radius:0 0 10px 10px; font-size:.95rem; line-height:1.8; outline:none; background:#fff; }
+    .editor-area:focus { border-color:var(--admin-primario); }
+    .editor-area h1,.editor-area h2,.editor-area h3 { color:#1e3a5f; margin:.8em 0 .4em; font-family:Georgia,serif; }
+    .editor-area h1 { font-size:1.8rem; } .editor-area h2 { font-size:1.4rem; } .editor-area h3 { font-size:1.15rem; }
+    .editor-area p { margin:.5em 0; }
+    .editor-area blockquote { border-left:4px solid #c8634a; padding:10px 16px; margin:1em 0; background:#f9f5f2; color:#546e7a; border-radius:0 8px 8px 0; font-style:italic; }
+    .editor-area pre { background:#1e2d3d; color:#a5f3fc; padding:16px; border-radius:8px; overflow-x:auto; font-family:monospace; font-size:.85rem; margin:1em 0; }
+    .editor-area ul,.editor-area ol { padding-left:1.5em; margin:.5em 0; }
+    .editor-area img { max-width:100%; border-radius:8px; margin:.5em 0; }
+    .editor-area a { color:#c8634a; }
+    .editor-area hr { border:none; border-top:2px solid #e5e7eb; margin:1.5em 0; }
+    .editor-area table { border-collapse:collapse; width:100%; margin:1em 0; }
+    .editor-area td, .editor-area th { border:1px solid #e5e7eb; padding:8px 12px; }
+    .editor-area th { background:#f8fafc; font-weight:700; }
+    .editor-contagem { font-size:.75rem; color:var(--admin-suave); text-align:right; margin-top:4px; }
+  </style>
+</head>
+<body class="admin-body">
+<%- include('_nav', { activePage: 'artigos' }) %>
+
+<main id="admin-conteudo" class="admin-main" tabindex="-1">
+  <div class="admin-page-header">
+    <div><h1>➕ Novo Artigo</h1><p>Publique um novo artigo no blog</p></div>
+    <a href="/admin/artigos" class="btn btn-secundario">← Voltar</a>
+  </div>
+
+  <% if(erro && erro.length){ %><div class="alerta alerta-erro"><%= erro %></div><% } %>
+  <% if(sucesso && sucesso.length){ %><div class="alerta alerta-sucesso"><%= sucesso %></div><% } %>
+
+  <div class="form-card">
+    <form action="/admin/artigos/novo" method="POST" enctype="multipart/form-data" id="formArtigo"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <!-- Título -->
+      <div class="form-grupo">
+        <label for="titulo">Título do Artigo *</label>
+        <input type="text" id="titulo" name="titulo" required maxlength="300" placeholder="Título do artigo">
+      </div>
+
+      <!-- Descrição -->
+      <div class="form-grupo">
+        <label for="descricao">Descrição / Resumo</label>
+        <textarea id="descricao" name="descricao" rows="2" maxlength="500" placeholder="Breve resumo exibido na lista de artigos"></textarea>
+      </div>
+
+      <!-- Tags -->
+      <div class="form-grupo">
+        <label for="tags">Tags</label>
+        <input type="text" id="tags" name="tags" maxlength="200" placeholder="saúde, bem-estar, ansiedade (separe por vírgula)">
+      </div>
+
+      <!-- Tipo -->
+      <div class="form-grupo">
+        <label>Tipo de Artigo *</label>
+        <div class="tipo-selector">
+          <label class="tipo-opcao" id="label-editor">
+            <input type="radio" name="tipo" value="editor" id="tipo-editor" checked>
+            <span class="tipo-card"><span class="tipo-icone"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 4.5-1L19 8.5a2.12 2.12 0 0 0-3-3L5.5 16 4 20Z"/><path d="m14.5 7.5 2 2"/></svg></span><strong>Editor visual</strong><small>Escreva e formate o conteúdo com as cores do site.</small></span>
+          </label>
+          <label class="tipo-opcao" id="label-html">
+            <input type="radio" name="tipo" value="html" id="tipo-html">
+            <span class="tipo-card"><span class="tipo-icone"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span><strong>Upload de HTML</strong><small>Envie um arquivo .html pronto, mantendo seu estilo próprio.</small></span>
+          </label>
+          <label class="tipo-opcao" id="label-iframe">
+            <input type="radio" name="tipo" value="iframe" id="tipo-iframe">
+            <span class="tipo-card"><span class="tipo-icone"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 17h8"/></svg></span><strong>Gamma</strong><small>Cole o código iFrame do Gamma para exibição em tela cheia.</small></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- CAMPO: Editor visual -->
+      <div id="campo-editor" class="form-grupo">
+        <span id="editorRotulo">Conteúdo do Artigo *</span>
+
+        <div class="editor-toolbar" id="toolbar" role="group" aria-label="Formatação do artigo">
+          <!-- Títulos -->
+          <button type="button" data-comando="formatBlock" data-valor="H1" title="Título H1">H1</button>
+          <button type="button" data-comando="formatBlock" data-valor="H2" title="Título H2">H2</button>
+          <button type="button" data-comando="formatBlock" data-valor="H3" title="Título H3">H3</button>
+          <button type="button" data-comando="formatBlock" data-valor="P"  title="Parágrafo">P</button>
+          <div class="sep"></div>
+          <!-- Formatação inline -->
+          <button type="button" data-comando="bold"          title="Negrito"><b>B</b></button>
+          <button type="button" data-comando="italic"        title="Itálico"><i>I</i></button>
+          <button type="button" data-comando="underline"     title="Sublinhado"><u>U</u></button>
+          <button type="button" data-comando="strikeThrough" title="Tachado"><s>S</s></button>
+          <div class="sep"></div>
+          <!-- Listas -->
+          <button type="button" data-comando="insertUnorderedList" title="Lista com marcadores">• Lista</button>
+          <button type="button" data-comando="insertOrderedList"   title="Lista numerada">1. Lista</button>
+          <div class="sep"></div>
+          <!-- Alinhamento -->
+          <button type="button" data-comando="justifyLeft"   title="Alinhar à esquerda">⬅</button>
+          <button type="button" data-comando="justifyCenter" title="Centralizar">⬛</button>
+          <button type="button" data-comando="justifyRight"  title="Alinhar à direita">➡</button>
+          <div class="sep"></div>
+          <!-- Especiais -->
+          <button type="button" data-ferramenta="inserirCitacao"   title="Citação">❝ Citação</button>
+          <button type="button" data-ferramenta="inserirCodigo"    title="Bloco de código">⌨ Código</button>
+          <button type="button" data-ferramenta="inserirDivisor"   title="Linha divisória">─ Divisor</button>
+          <button type="button" data-ferramenta="inserirLink"      title="Link">🔗 Link</button>
+          <button type="button" data-ferramenta="inserirImagem"    title="Imagem por URL">🖼 Imagem</button>
+          <div class="sep"></div>
+          <button type="button" data-comando="removeFormat" title="Remover formatação" style="color:#e53e3e">✕ Limpar</button>
+        </div>
+
+        <div id="editorArea" class="editor-area" contenteditable="true" role="textbox" aria-labelledby="editorRotulo" aria-multiline="true"
+             placeholder="Comece a escrever o artigo aqui...">
+        </div>
+        <div class="editor-contagem" id="editorContagem">0 caracteres</div>
+        <!-- Campo oculto que recebe o HTML do editor -->
+        <input type="hidden" name="conteudo_html" id="conteudoHidden">
+      </div>
+
+      <!-- CAMPO: Upload HTML -->
+      <div id="campo-html" class="form-grupo" style="display:none">
+        <label for="arquivo">Arquivo HTML *</label>
+        <div class="upload-area" id="upload-area">
+          <input type="file" id="arquivo" name="arquivo" accept=".html,text/html" class="upload-input">
+          <div class="upload-placeholder" id="upload-placeholder">
+            <span class="upload-icone">📤</span><p>Clique ou arraste o arquivo HTML aqui</p><small>Máximo 5MB — apenas .html</small>
+          </div>
+          <p class="upload-nome" id="upload-nome" style="display:none"></p>
+        </div>
+      </div>
+
+      <!-- CAMPO: iFrame -->
+      <div id="campo-iframe" class="form-grupo" style="display:none">
+        <label for="iframe_code">Código do iFrame *</label>
+        <textarea id="iframe_code" name="iframe_code" rows="4" placeholder='Cole o código iframe completo. Ex: <iframe src="https://gamma.app/embed/..." ...></iframe>'></textarea>
+        <small>💡 No Gamma: Compartilhar → Embed → copie o iframe.</small>
+        <div id="preview-iframe" class="iframe-preview" style="display:none">
+          <p class="iframe-preview-label">URL detectada:</p>
+          <code id="iframe-url-detectada"></code>
+        </div>
+      </div>
+
+      <!-- Botões -->
+      <div class="form-acoes">
+        <button type="submit" class="btn btn-primario">🚀 Publicar Artigo</button>
+        <a href="/admin/artigos" class="btn btn-secundario">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<script src="/js/admin-editor.js" defer></script>
+</body>
+</html>

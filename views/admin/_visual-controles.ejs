@@ -1,0 +1,80 @@
+
+<details class="aparencia-grupo" <%= locals.grupoAparenciaInvalido === 'cores' ? 'open' : '' %>>
+  <summary id="cores">Cores</summary>
+      <div class="cores-grid">
+        <div class="cor-item">
+          <label for="cor_primaria">Cor Primária</label>
+          <small>Navbar, botões, footer, tags, calendário</small>
+          <div class="cor-pick-wrap">
+            <input type="color" id="cor_primaria" name="cor_primaria" form="configuracoes-cores" value="<%=cfg.cor_primaria%>" data-hex="hex_primaria">
+            <input type="text"  id="hex_primaria" aria-label="Código hexadecimal: cor primária" class="hex-input" value="<%=cfg.cor_primaria%>" maxlength="7" data-cor="cor_primaria" placeholder="#C8634A">
+          </div>
+        </div>
+        <div class="cor-item">
+          <label for="cor_navy">Cor dos Títulos</label>
+          <small>Títulos H2, cabeçalho calendário, textos em destaque</small>
+          <div class="cor-pick-wrap">
+            <input type="color" id="cor_navy" name="cor_navy" form="configuracoes-cores" value="<%=cfg.cor_navy%>" data-hex="hex_navy">
+            <input type="text"  id="hex_navy" aria-label="Código hexadecimal: títulos" class="hex-input" value="<%=cfg.cor_navy%>" maxlength="7" data-cor="cor_navy" placeholder="#1E3A5F">
+          </div>
+        </div>
+        <div class="cor-item">
+          <label for="cor_fundo">Cor de Fundo</label>
+          <small>Fundo geral da página</small>
+          <div class="cor-pick-wrap">
+            <input type="color" id="cor_fundo" name="cor_fundo" form="configuracoes-cores" value="<%=cfg.cor_fundo%>" data-hex="hex_fundo">
+            <input type="text"  id="hex_fundo" aria-label="Código hexadecimal: fundo" class="hex-input" value="<%=cfg.cor_fundo%>" maxlength="7" data-cor="cor_fundo" placeholder="#F5EEE6">
+          </div>
+        </div>
+        <div class="cor-item">
+          <label for="cor_texto">Cor do texto</label>
+          <small>Texto principal do blog</small>
+          <div class="cor-pick-wrap">
+            <input type="color" id="cor_texto" name="cor_texto" form="configuracoes-cores" value="<%=cfg.cor_texto%>" data-hex="hex_texto">
+            <input type="text"  id="hex_texto" aria-label="Código hexadecimal: texto" class="hex-input" value="<%=cfg.cor_texto%>" maxlength="7" data-cor="cor_texto" placeholder="#2C3E50">
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size:.8rem;font-weight:700;color:#718096;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Paletas prontas:</p>
+      <div class="paletas-grid">
+        <button type="button" class="paleta-btn" data-paleta="#C8634A,#1E3A5F,#F5EEE6,#2C3E50"><span style="background:#C8634A"></span>Terracota</button>
+        <button type="button" class="paleta-btn" data-paleta="#2563EB,#1E3A5F,#F0F4FF,#1E293B"><span style="background:#2563EB"></span>Azul Profissional</button>
+        <button type="button" class="paleta-btn" data-paleta="#059669,#065F46,#F0FDF4,#1A202C"><span style="background:#059669"></span>Verde Serenidade</button>
+        <button type="button" class="paleta-btn" data-paleta="#B45309,#78350F,#FFFBEB,#292524"><span style="background:#B45309"></span>Âmbar Acolhedor</button>
+        <button type="button" class="paleta-btn" data-paleta="#DB2777,#831843,#FDF2F8,#1F2937"><span style="background:#DB2777"></span>Rosa Empático</button>
+        <button type="button" class="paleta-btn" data-paleta="#0F766E,#134E4A,#F0FDFA,#1F2937"><span style="background:#0F766E"></span>Verde Oceano</button>
+      </div>
+  <%- include('_visual-salvar-grupo', {grupo: 'cores'}) %>
+</details>
+<% for (const [key, options] of Object.entries(presentation.models)) {
+  const grupo = key === 'artigos_modelo' ? 'artigos' : 'depoimentos'; %>
+  <details class="aparencia-grupo" <%= locals.grupoAparenciaInvalido === grupo ? 'open' : '' %>>
+    <summary id="<%= grupo %>"><%= central.grupos[grupo].titulo %></summary>
+        <fieldset class="presentation-field" aria-label="<%= central.grupos[grupo].titulo %>">
+          <div class="presentation-grid">
+          <% for (const [value, label] of Object.entries(options)) { %>
+            <div class="presentation-option">
+              <label>
+                <input type="radio" name="<%= key %>" form="configuracoes-<%= grupo %>" value="<%= value %>" <%= presentation.select(key, cfg[key]) === value ? 'checked' : '' %>>
+                <span class="presentation-thumbnail" data-layout="<%= value %>" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span><%= label %></span>
+              </label>
+            </div>
+          <% } %>
+          </div>
+        </fieldset>
+
+    <%- include('_visual-salvar-grupo', {grupo}) %>
+  </details>
+<% } %>
+      <details class="aparencia-grupo"><summary>Tipografia</summary><%- include('_tipografia') %></details>
+      <details class="aparencia-grupo"><summary><%= central.grupos.botoes.titulo %></summary><%- include('_aparencia', {grupo: 'botoes', estrutura: false}) %></details>
+      <details class="aparencia-grupo"><summary><%= central.grupos.cartoes.titulo %></summary><%- include('_aparencia', {grupo: 'cartoes', estrutura: false}) %></details>
+      <% for (const grupo of Object.keys(aparencia.categorias).slice(2)) { %>
+        <details class="aparencia-grupo" <%= locals.grupoAparenciaInvalido === grupo ? 'open' : '' %>>
+          <summary><%= aparencia.categorias[grupo].titulo %></summary>
+          <%- include('_aparencia', {grupo, estrutura: true}) %>
+        </details>
+      <% } %>
+

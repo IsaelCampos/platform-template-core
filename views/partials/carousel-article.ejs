@@ -1,0 +1,6 @@
+<article class="blog-card">
+  <% if(item.tags){ %><div class="blog-tags"><% item.tags.split(',').forEach(t=>{ %><span class="tag"><%= t.trim() %></span><% }) %></div><% } %>
+  <h3><a href="/artigo/<%= item.slug %>"><%= item.titulo %></a></h3>
+  <% if(item.descricao){ %><p><%= item.descricao %></p><% } %>
+  <div class="blog-meta"><time><%= item.dataFormatada %></time><span class="link-seta" aria-hidden="true">→</span></div>
+</article>

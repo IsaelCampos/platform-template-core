@@ -1,0 +1,65 @@
+<section class="secao" id="contato">
+  <div class="container">
+    <div class="secao-header text-center"><h2>Entre em Contato</h2><p>Estou à disposição para esclarecer dúvidas e agendar sua primeira sessão</p></div>
+    <div class="contato-grid">
+      <div class="contato-form-wrap">
+        <% (contatoSucesso || []).forEach(texto => { %>
+          <p class="alerta alerta-sucesso" role="status"><%= texto %></p>
+        <% }); %>
+        <% (contatoErro || []).forEach(texto => { %>
+          <p class="alerta alerta-erro" role="alert"><%= texto %></p>
+        <% }); %>
+        <form action="/contato" method="POST" class="contato-form">
+          <div class="form-grupo"><label for="contato-nome">Nome completo</label><input id="contato-nome" type="text" name="nome" autocomplete="name" required placeholder="Seu nome"></div>
+          <div class="form-grupo"><label for="contato-email">E-mail</label><input id="contato-email" type="email" name="email" autocomplete="email" required placeholder="seu@email.com"></div>
+          <div class="form-grupo"><label for="contato-mensagem">Mensagem</label><textarea id="contato-mensagem" name="mensagem" rows="5" required placeholder="Como posso ajudá-lo?"></textarea></div>
+          <button type="submit" data-acao-visual="primario" class="btn-contato" <%= locals.previaVisual ? 'disabled' : '' %>>Enviar Mensagem</button>
+        </form>
+      </div>
+      <div class="contato-info">
+        <% const alternativo = ['cartoes', 'editorial'].includes(cfg.aparencia_contato_modelo); %>
+        <% const contatoRaw = String(cfg.contato_telefone || ''); %>
+        <% const waNum = contatoRaw || cfg.rs_whatsapp ? (numeroWhatsApp(cfg.rs_whatsapp) || numeroWhatsApp(contatoRaw)) : ''; %>
+        <% if(contatoRaw || waNum){ %>
+        <div class="info-card-grande">
+          <svg class="contato-icone lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>
+          <div>
+            <strong>Telefone / WhatsApp</strong>
+            <% const contatoDigits = contatoRaw.replace(/\D/g,''); %>
+            <% const contatoLocal = contatoDigits.length > 11 && contatoDigits.startsWith('55') ? contatoDigits.slice(2) : contatoDigits; %>
+            <% const telefoneValido = /^\d{10,11}$/.test(contatoLocal); %>
+            <% const telefoneVisivel = telefoneValido ? (contatoLocal.length===11 ? `(${contatoLocal.slice(0,2)}) ${contatoLocal.slice(2,7)}-${contatoLocal.slice(7)}` : `(${contatoLocal.slice(0,2)}) ${contatoLocal.slice(2,6)}-${contatoLocal.slice(6)}`) : contatoRaw; %>
+            <% if(telefoneValido){ %>
+              <p class="contato-telefone"><%= telefoneVisivel %></p>
+            <% } else if (contatoRaw) { %>
+              <p class="contato-telefone"><%= contatoRaw %></p>
+            <% } %>
+            <% if(waNum){ %>
+              <a href="https://wa.me/<%= waNum %>"
+                 target="_blank" rel="noopener noreferrer" data-acao-visual="primario" class="link-whatsapp-contato" aria-label="Conversar no WhatsApp">
+                <svg class="whatsapp-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.53 0 .2 5.33.2 11.88c0 2.1.55 4.15 1.59 5.96L.1 24l6.3-1.65a11.87 11.87 0 0 0 5.68 1.45h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.23-6.15-3.45-8.44Zm-8.44 18.24h-.01a9.84 9.84 0 0 1-5.02-1.37l-.36-.21-3.74.98 1-3.65-.23-.37a9.87 9.87 0 1 1 8.36 4.62Zm5.42-7.4c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.09 4.49.71.31 1.26.49 1.69.63.71.23 1.35.2 1.86.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+                <span>Conversar no WhatsApp</span>
+                <svg data-icone-acao class="whatsapp-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/></svg>
+              </a>
+            <% } else if (!alternativo) { %>
+              <p class="contato-whatsapp-indisponivel">WhatsApp não configurado</p>
+            <% } %>
+          </div>
+        </div>
+        <% } %>
+        <% if(cfg.contato_email){ %><div class="info-card-grande info-card-destaque"><svg class="contato-icone lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 8 7 8-7"/><rect x="3" y="4" width="18" height="16" rx="1"/></svg><div><strong>E-mail</strong><p><% if (alternativo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cfg.contato_email)) { %><a href="mailto:<%= encodeURIComponent(cfg.contato_email).replace('%40', '@') %>"><%= cfg.contato_email %></a><% } else { %><%= cfg.contato_email %><% } %></p></div></div><% } %>
+        <% if(cfg.contato_horario){ %><div class="info-card-grande"><svg class="contato-icone lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><strong>Horários de Atendimento</strong><% cfg.contato_horario.split('|').forEach(h=>{%><p><%= h.trim() %></p><%}) %></div></div><% } %>
+        <% if (alternativo && (cfg.rs_instagram || cfg.rs_facebook || cfg.rs_linkedin)) { %>
+          <div class="info-card-grande">
+            <svg class="contato-icone lucide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.5 1.5m2.5 6a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg>
+            <div><strong>Redes sociais</strong>
+              <% for (const [url, nome] of [[cfg.rs_instagram, 'Instagram'], [cfg.rs_facebook, 'Facebook'], [cfg.rs_linkedin, 'LinkedIn']]) { %>
+                <% if (url) { %><p><a href="<%= url %>" target="_blank" rel="noopener noreferrer"><%= nome %></a></p><% } %>
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

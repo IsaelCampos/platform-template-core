@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%=titulo%></title><link rel="stylesheet" href="/css/admin.css"></head>
+<body class="admin-body">
+<%- include('_nav',{activePage:'estatisticas'}) %>
+<main id="admin-conteudo" class="admin-main" tabindex="-1">
+  <div class="admin-page-header">
+    <div><h1>Estatísticas de atendimento</h1><p>Os contadores automáticos continuam ativos e se somam à base manual definida pelo admin</p></div>
+  </div>
+  <%if(sucesso&&sucesso.length){%><div class="alerta alerta-sucesso" role="status"><%=sucesso%></div><%}%>
+
+  <%- include('_analytics', { indicadores, compact: false }) %>
+
+  <!-- Valores automáticos (leitura) -->
+  <div class="form-card">
+    <h2 class="form-secao-titulo"><svg aria-hidden="true" viewBox="0 0 24 24" class="icone-inline"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h.01M16 9h.01M8 15h8"/></svg> Calculado automaticamente</h2>
+    <p style="color:#718096;margin-bottom:20px;font-size:.88rem">
+      Estes valores são contados diretamente dos agendamentos com status <strong>Confirmado</strong>.
+      Atualizam em tempo real — não precisam de edição manual.
+    </p>
+    <div class="stats-edit-grid">
+      <div class="stat-edit-card">
+        <div class="stat-edit-icone"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div class="stat-auto-num"><%=autoStats.atendimentos_hoje%></div>
+        <label>Atendimentos Hoje</label>
+        <small class="stat-auto-tag">automático</small>
+      </div>
+      <div class="stat-edit-card">
+        <div class="stat-edit-icone"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div class="stat-auto-num"><%=autoStats.atendimentos_semana%></div>
+        <label>Esta Semana</label>
+        <small class="stat-auto-tag">automático</small>
+      </div>
+      <div class="stat-edit-card">
+        <div class="stat-edit-icone"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div class="stat-auto-num"><%=autoStats.atendimentos_mes%></div>
+        <label>Este Mês</label>
+        <small class="stat-auto-tag">automático</small>
+      </div>
+      <div class="stat-edit-card">
+        <div class="stat-edit-icone"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div class="stat-auto-num"><%=autoStats.atendimentos_ano%></div>
+        <label>Este Ano</label>
+        <small class="stat-auto-tag">automático</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Valores manuais (editáveis) -->
+  <div class="form-card" style="margin-top:1.5rem">
+    <h2 class="form-secao-titulo"><svg aria-hidden="true" viewBox="0 0 24 24" class="icone-inline"><path d="m4 20 4.5-1L19 8.5a2.12 2.12 0 0 0-3-3L5.5 16 4 20Z"/><path d="m14.5 7.5 2 2"/></svg> Ajuste manual (histórico)</h2>
+    <p style="color:#718096;margin-bottom:20px;font-size:.88rem">
+      Use estes campos para <strong>adicionar atendimentos anteriores ao sistema</strong> ou ajustar o total de horas.
+      A vitrine pública exibe <strong>manual + automático</strong>, então o sistema continua incrementando em cima da base definida aqui.
+    </p>
+    <form action="/admin/estatisticas" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="stats-edit-grid">
+        <div class="stat-edit-card">
+          <div class="stat-edit-icone" aria-hidden="true"></div>
+          <label>Base histórica — Hoje</label>
+          <input type="number" name="atendimentos_hoje" value="<%=stats.atendimentos_hoje||0%>" min="0" class="stat-input">
+          <small class="stat-auto-tag">manual</small>
+        </div>
+        <div class="stat-edit-card">
+          <div class="stat-edit-icone"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <label for="campo-atendimentos_semana">Base histórica — Semana</label>
+          <input id="campo-atendimentos_semana" type="number" name="atendimentos_semana" value="<%=stats.atendimentos_semana||0%>" min="0" class="stat-input">
+          <small class="stat-auto-tag">manual</small>
+        </div>
+        <div class="stat-edit-card">
+          <div class="stat-edit-icone"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <label for="campo-atendimentos_mes">Base histórica — Mês</label>
+          <input id="campo-atendimentos_mes" type="number" name="atendimentos_mes" value="<%=stats.atendimentos_mes||0%>" min="0" class="stat-input">
+          <small class="stat-auto-tag">manual</small>
+        </div>
+        <div class="stat-edit-card">
+          <div class="stat-edit-icone"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <label for="campo-atendimentos_ano">Base histórica — Ano</label>
+          <input id="campo-atendimentos_ano" type="number" name="atendimentos_ano" value="<%=stats.atendimentos_ano||0%>" min="0" class="stat-input">
+          <small class="stat-auto-tag">manual</small>
+        </div>
+        <div class="stat-edit-card">
+          <div class="stat-edit-icone"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div class="stat-auto-num"><%=autoStats.total_horas||0%>h</div>
+          <label>Total de Horas (auto)</label>
+          <small class="stat-auto-tag">automático</small>
+        </div>
+        <div class="stat-edit-card">
+          <div class="stat-edit-icone"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <label>Base manual — Horas</label>
+          <input type="number" name="total_horas" value="<%=stats.total_horas||0%>" min="0" step="0.5" class="stat-input">
+          <small class="stat-auto-tag">manual (será somado ao automático)</small>
+        </div>
+      </div>
+      <div class="form-acoes"><button type="submit" class="btn btn-primario">Salvar valores manuais</button></div>
+    </form>
+  </div>
+
+  <section class="form-card" id="limpeza-testes">
+    <h2 class="form-secao-titulo">Limpar dados de teste</h2>
+    <p><%= testes.registros.length %> registro(s) elegível(is)<%= idTeste ? ' na seleção individual' : '' %>.</p>
+    <p>Somente Orders com prova de ambiente de teste e sem vínculo de agenda ou efeito externo incerto. Registros sem prova exigem reconciliação autenticada.</p>
+    <% if (idTeste) { %><a href="/admin/estatisticas#limpeza-testes">Ver todos os testes elegíveis</a><% } %>
+    <% if (testes.registros.length) { %>
+      <ul>
+        <% for (const item of testes.registros) { %><li>#<%= item.id %> — <%= item.status %> · <%= item.pagamento %></li><% } %>
+      </ul>
+      <form action="/admin/estatisticas/limpar-testes" method="POST" class="form-grupo">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="id" value="<%= idTeste ?? '' %>">
+        <input type="hidden" name="versao" value="<%= testes.versao %>">
+        <label><input type="checkbox" name="confirmar" value="descartar-testes" required> Confirmo o descarte dos registros listados.</label>
+        <button class="btn btn-perigo" type="submit">Descartar testes</button>
+      </form>
+    <% } %>
+  </section>
+
+  <div class="form-card" style="margin-top:1.5rem">
+    <h2 class="form-secao-titulo">Gerenciamento de dados</h2>
+    <p><strong><%= dados.elegiveis %></strong> elegíveis para exclusão · <strong><%= dados.protegidos %></strong> protegidos</p>
+    <% const operacoes = [
+      ['reset', 'zerar-manuais', 'Zerar estatísticas manuais', 'Não altera agendamentos nem a contagem automática.'],
+      ['limpar-agendamentos', 'limpar-agendamentos', 'Excluir agendamentos elegíveis', 'Preserva registros protegidos e enfileira a remoção dos dados gerenciados no Sheets.'],
+      ['reconstruir-sheets', 'reconstruir-sheets', 'Reconstruir Google Sheets', 'Enfileira os agendamentos do SQLite sem limpar a planilha.'],
+    ]; %>
+    <% for (const [rota, confirmacao, rotulo, descricao] of operacoes) { %>
+      <form action="/admin/estatisticas/<%= rota %>" method="POST" class="form-grupo">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <p><%= descricao %></p>
+        <% if (rota === 'reconstruir-sheets') { %>
+          <p>Prévia: <%= dados.elegiveis + dados.protegidos %> agendamento(s) serão reexportados com os campos atualmente configurados.</p>
+          <% if (descartados) { %><label><input type="checkbox" name="removerDescartados" value="1"> Reaplicar a remoção dos campos gerenciados de <%= descartados %> teste(s) descartado(s).</label><% } %>
+        <% } %>
+        <label><input type="checkbox" name="confirmar" value="<%= confirmacao %>" required> Confirmo: <%= rotulo.toLowerCase() %></label>
+        <div class="form-acoes">
+          <button type="submit" class="btn <%= rota === 'reconstruir-sheets' ? 'btn-primario' : 'btn-perigo' %>"><%= rotulo %></button>
+        </div>
+      </form>
+    <% } %>
+  </div>
+</main>
+</body></html>

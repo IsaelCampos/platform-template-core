@@ -1,0 +1,64 @@
+<section class="analytics" aria-labelledby="analytics-heading">
+  <div class="analytics-head">
+    <% const ambientes = { producao: 'Produção', teste: 'Teste', desconhecido: 'Não identificado', todos: 'Todos os ambientes' }; %>
+    <div><h2 id="analytics-heading">Indicadores derivados — <%= ambientes[indicadores.ambiente] %></h2><p>Fonte: SQLite. Valores recebidos usam a data do pagamento; consultas usam a data agendada. Fuso: America/Sao_Paulo.</p></div>
+    <form class="analytics-filter" method="GET" aria-label="Filtrar indicadores">
+      <label>Ambiente<select name="ambiente">
+        <% for (const [value, label] of Object.entries(ambientes)) { %><option value="<%= value %>" <%= indicadores.ambiente === value ? 'selected' : '' %>><%= label %></option><% } %>
+      </select></label>
+      <label>Período<select name="periodo" id="analytics-periodo">
+        <% for (const [value, label] of [['hoje','Hoje'],['7d','Últimos 7 dias'],['30d','Últimos 30 dias'],['mes','Este mês'],['mes-anterior','Mês anterior'],['ano','Este ano'],['personalizado','Personalizado']]) { %><option value="<%= value %>" <%= indicadores.range.tipo === value ? 'selected' : '' %>><%= label %></option><% } %>
+      </select></label>
+      <label class="analytics-custom">De<input type="date" name="inicio" value="<%= indicadores.range.inicio %>"></label>
+      <label class="analytics-custom">Até<input type="date" name="fim" value="<%= indicadores.range.fim %>"></label>
+      <button class="btn btn-primario" type="submit">Aplicar</button>
+    </form>
+  </div>
+  <% if (indicadores.porAmbiente.length) { %>
+    <p>Os totais e gráficos abaixo combinam produção, teste e valores sem ambiente identificado.</p>
+    <div class="tabela-wrapper" tabindex="0" role="region" aria-label="Valores por ambiente">
+      <table class="tabela">
+        <caption>Valores por ambiente</caption>
+        <thead><tr><th scope="col">Ambiente</th><th scope="col">Recebido</th><th scope="col">Previsto</th><th scope="col">Pendente</th><th scope="col">Reembolsado</th><th scope="col">Ticket médio</th></tr></thead>
+        <tbody>
+          <% const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }); %>
+          <% for (const grupo of indicadores.porAmbiente) { %>
+            <tr><th scope="row"><%= ambientes[grupo.ambiente] %></th>
+              <% for (const chave of ['receivedCents', 'forecastCents', 'pendingCents', 'refundedCents', 'ticketCents']) { %>
+                <td><%= brl.format(grupo[chave] / 100) %></td>
+              <% } %>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+  <div class="analytics-cards">
+    <% for (const card of [
+      ['Recebido', indicadores.receivedCents, 'currency', 'Pagamento confirmado, sem duplicar eventos.'],
+      ['Previsto', indicadores.forecastCents, 'currency', 'Consultas ativas ainda não recebidas.'],
+      ['Pendente financeiro', indicadores.pendingCents, 'currency', `${indicadores.pendingPayments} pagamentos aguardando confirmação.`],
+      ['Reembolsado', indicadores.refundedCents, 'currency', 'Reembolsos identificados no período.'],
+      ['Ticket médio', indicadores.ticketCents, 'currency', 'Recebido dividido por pagamentos recebidos.'],
+      ['Confirmadas', indicadores.confirmed, 'number', 'Status da consulta no período.'],
+      ['Pendentes', indicadores.pending, 'number', 'Status da consulta no período.'],
+      ['Canceladas', indicadores.cancelled, 'number', `${indicadores.cancellationRate.toFixed(2).replace('.', ',')}% do período.`]
+    ]) { %><article class="analytics-card"><span><%= card[0] %></span><strong data-value="<%= card[1] %>" data-format="<%= card[2] %>"><%= card[2] === 'currency' ? 'R$ ' + (card[1] / 100).toFixed(2).replace('.', ',') : card[2] === 'percent' ? card[1].toFixed(2).replace('.', ',') + '%' : card[1] %></strong><small><%= card[3] %></small></article><% } %>
+  </div>
+  <% const temReceita = indicadores.revenueCents.some(value => value > 0); %>
+  <% const temVolume = indicadores.volume.some(value => value > 0); %>
+  <% const tipos = Object.entries(indicadores.byType); %>
+  <% const horarios = Object.entries(indicadores.byHour).sort((a, b) => b[1] - a[1]); %>
+  <% const vazio = (mensagem) => `<div class="analytics-chart-empty"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg><span>${mensagem}</span></div>`; %>
+  <% if (!temReceita && !temVolume && !Object.keys(indicadores.byPayment).length && !tipos.length && !horarios.length) { %><div class="analytics-empty" role="status">Não há dados para o período selecionado.</div><% } %>
+  <div class="analytics-grid">
+    <article class="analytics-chart analytics-chart-wide"><h3>Evolução da receita recebida</h3><% if (temReceita) { %><div class="chart-box"><canvas id="chart-revenue" aria-label="Linha de evolução da receita recebida"></canvas></div><details class="chart-data"><summary>Ver dados da série</summary><table><caption>Receita recebida por período</caption><thead><tr><th>Período</th><th>Receita</th></tr></thead><tbody><% indicadores.labels.forEach((label, index) => { %><tr><td><%= label %></td><td>R$ <%= (indicadores.revenueCents[index] / 100).toFixed(2).replace('.', ',') %></td></tr><% }) %></tbody></table></details><% } else { %><%- vazio('Nenhum recebimento no período selecionado.') %><% } %></article>
+    <article class="analytics-chart"><h3>Volume de agendamentos</h3><% if (temVolume) { %><div class="chart-box"><canvas id="chart-volume" aria-label="Barras de volume de agendamentos"></canvas></div><details class="chart-data"><summary>Ver dados do volume</summary><table><caption>Agendamentos por período</caption><thead><tr><th>Período</th><th>Quantidade</th></tr></thead><tbody><% indicadores.labels.forEach((label, index) => { %><tr><td><%= label %></td><td><%= indicadores.volume[index] %></td></tr><% }) %></tbody></table></details><% } else { %><%- vazio('Nenhum agendamento no período selecionado.') %><% } %></article>
+    <article class="analytics-chart"><h3>Receita por pagamento</h3><% if (Object.keys(indicadores.byPayment).length) { %><div class="chart-box"><canvas id="chart-payment" aria-label="Rosca de receita por meio de pagamento"></canvas></div><details class="chart-data"><summary>Ver dados por pagamento</summary><table><caption>Receita por meio de pagamento</caption><thead><tr><th>Meio</th><th>Receita</th></tr></thead><tbody><% Object.entries(indicadores.byPayment).forEach(([key, value]) => { %><tr><td><%= key %></td><td>R$ <%= (value / 100).toFixed(2).replace('.', ',') %></td></tr><% }) %></tbody></table></details><% } else { %><%- vazio('Nenhuma receita recebida no período.') %><% } %></article>
+    <article class="analytics-chart"><h3>Tipos de atendimento</h3><% if (tipos.length) { %><div class="chart-box"><canvas id="chart-type" aria-label="Barras horizontais por tipo de atendimento"></canvas></div><details class="chart-data"><summary>Ver distribuição completa</summary><table><caption>Atendimentos por tipo</caption><thead><tr><th>Tipo</th><th>Quantidade</th></tr></thead><tbody><% tipos.forEach(([key, value]) => { %><tr><td><%= indicadores.typeLabels?.[key] || key %></td><td><%= value %></td></tr><% }) %></tbody></table></details><% } else { %><%- vazio('Nenhum tipo de atendimento no período.') %><% } %></article>
+    <article class="analytics-chart"><h3>Horários de maior demanda</h3><% if (horarios.length) { %><div class="chart-box"><canvas id="chart-hour" aria-label="Barras horizontais por horário"></canvas></div><details class="chart-data"><summary>Ver horários completos</summary><table><caption>Demanda por horário</caption><thead><tr><th>Horário</th><th>Quantidade</th></tr></thead><tbody><% horarios.forEach(([key, value]) => { %><tr><td><%= key %></td><td><%= value %></td></tr><% }) %></tbody></table></details><% } else { %><%- vazio('Nenhuma demanda por horário no período.') %><% } %></article>
+  </div>
+  <textarea id="analytics-data" hidden><%= JSON.stringify(indicadores) %></textarea>
+</section>
+<script src="/vendor/chartjs/chart.4.4.1.min.js" defer></script>
+<script src="/js/admin-analytics.js" defer></script>

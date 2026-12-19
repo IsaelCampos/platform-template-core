@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR" <%- atributosAparencia(cfg, ['cabecalho', 'animacoes']) %>>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/aparencia.css">
+  <link rel="stylesheet" href="/css/estrutura.css">
+  <link rel="stylesheet" href="/css/carousel.css">
+  <% if (locals.previaVisual) { %><style nonce="<%= cspNonce %>"><%- cssVisual %></style><% } else { %>
+  <link rel="stylesheet" href="/css/tema.css?v=<%= temaVersao %>">
+  <% } %>
+  <noscript><link rel="stylesheet" href="/css/nav-sem-script.css"></noscript>
+</head>
+<body class="site-publico" <%- atributosAparencia(cfg) %>>
+<% if (locals.previaVisual) { %><p id="previa-visual" class="container" role="note">Prévia visual · dados ilustrativos · nenhuma operação será enviada.</p><% } %>
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+<%- include('partials/public-header', {prefixo: ''}) %>
+
+<!-- HERO -->
+<main id="conteudo" tabindex="-1">
+<%- include('partials/public-hero') %>
+
+<% if(cfg.site_aba_texto){ %>
+<aside class="hero-aba" aria-labelledby="hero-aba-titulo">
+  <div class="container">
+    <div class="hero-card">
+      <strong id="hero-aba-titulo">O que é ABA?</strong>
+      <p><%= cfg.site_aba_texto %></p>
+    </div>
+  </div>
+</aside>
+<% } %>
+
+<!-- SOBRE -->
+<%- include('partials/public-sobre') %>
+
+<!-- BLOG -->
+<section class="secao secao-blog" id="blog">
+  <div class="container">
+    <div class="secao-header text-center">
+      <h2>Conteúdos para sua saúde emocional</h2>
+      <p>Artigos baseados em evidências científicas sobre comportamento, emoções e bem-estar</p>
+    </div>
+    <% if(artigos.length===0){ %>
+      <p class="text-center text-muted">Nenhum artigo publicado ainda.</p>
+    <% } else { %>
+    <% if (models.artigos_modelo !== 'classic') { %>
+      <%- include('partials/home-articles', { items: artigos, model: models.artigos_modelo }) %>
+    <% } else { %>
+    <%- include("partials/carousel", { items: artigos, id: "artigos-faixa", variant: "articles", label: "Artigos recentes", trackClass: "blog-grid", card: "carousel-article" }) %>
+    <% } %>
+    <div class="text-center" style="margin-top:2rem"><a href="/blog" data-acao-visual="secundario" class="btn-outline">Ver todos os artigos →</a></div>
+    <% } %>
+  </div>
+</section>
+
+<!-- AGENDAMENTOS -->
+<% const meios = locals.metodosPagamento || []; %>
+<section class="secao secao-light" id="agendamentos"
+  data-dias="<%= diasDisponiveis %>" data-hoje="<%= dataHoje %>" data-limite="<%= dataLimite || '' %>"
+  data-provedor="<%= cfg.pagamento_provedor || 'pix_manual' %>">
+  <div class="container">
+    <div class="secao-header text-center">
+      <h2><%= cfg.agendamento_titulo %></h2>
+      <p>
+        Escolha o tipo de atendimento, selecione a data e horário e conclua o pagamento
+        <% if (meios.includes('pix_manual')) { %>via Pix manual<% } %>
+        <% if (meios.includes('cartao')) { %>com o Mercado Pago<% } %>
+        <% if (meios.includes('stripe')) { %>com o Stripe<% } %>.
+      </p>
+    </div>
+
+    <%
+      // Tenta parsear mensagem de sucesso como JSON (agendamento com links de agenda)
+      let agendSucesso = null;
+      let msgSucesso = mensagemSucesso && mensagemSucesso.length ? mensagemSucesso : null;
+      if (msgSucesso) {
+        try {
+          agendSucesso = JSON.parse(msgSucesso);
+          msgSucesso = agendSucesso.msg;
+        } catch(e) { /* mensagem simples, não JSON */ }
+      }
+    %>
+    <% if(msgSucesso){ %>
+      <div class="alerta alerta-sucesso" role="status"><%= msgSucesso %></div>
+      <% if(agendSucesso && agendSucesso.linkAgenda){ %>
+      <div class="agenda-botoes">
+        <p class="agenda-botoes-titulo">Adicione à sua agenda:</p>
+        <div class="agenda-btns-wrap">
+          <a href="<%= agendSucesso.linkAgenda %>" target="_blank" rel="noopener noreferrer" class="btn-agenda btn-google-agenda">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19.5 3h-2.25V1.5h-1.5V3h-7.5V1.5h-1.5V3H4.5A1.5 1.5 0 003 4.5v15A1.5 1.5 0 004.5 21h15a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 0019.5 3zm0 16.5h-15V9h15v10.5zM7.5 12h9v1.5h-9zm0 3h6v1.5h-6z"/></svg>
+            Google Agenda
+          </a>
+          <a href="/agenda/ics/<%= agendSucesso.icsToken %>" class="btn-agenda btn-ics">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19.5 3h-2.25V1.5h-1.5V3h-7.5V1.5h-1.5V3H4.5A1.5 1.5 0 003 4.5v15A1.5 1.5 0 004.5 21h15a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 0019.5 3zm0 16.5h-15V9h15v10.5z"/></svg>
+            Apple / Outlook (.ics)
+          </a>
+        </div>
+        <small class="agenda-hint">A consulta já foi confirmada e adicionada à agenda do profissional.</small>
+      </div>
+      <% } %>
+    <% } %>
+    <% if(mensagemErro && mensagemErro.length){ %>
+      <div class="alerta alerta-erro" role="alert"><%= mensagemErro %></div>
+    <% } %>
+
+    <nav class="agenda-etapas" aria-label="Etapas do agendamento">
+      <ol>
+        <li class="agenda-etapa atual" data-etapa="1" aria-current="step"><span class="agenda-etapa-num">1</span><span>Atendimento</span></li>
+        <li class="agenda-etapa" data-etapa="2"><span class="agenda-etapa-num">2</span><span>Data e horário</span></li>
+        <li class="agenda-etapa" data-etapa="3"><span class="agenda-etapa-num">3</span><span>Pagamento</span></li>
+        <li class="agenda-etapa" data-etapa="4"><span class="agenda-etapa-num">4</span><span>Seus dados</span></li>
+      </ol>
+    </nav>
+
+    <div class="agend-grid">
+      <div class="agend-card">
+
+        <!-- PASSO 1: Tipo -->
+        <div class="passo" id="passo1">
+          <div class="passo-header"><span class="passo-num">1</span><h3>Escolha o tipo de atendimento</h3></div>
+          <% if (modalidades.length) { %>
+            <fieldset class="tipos-grid">
+              <legend class="sr-only">Modalidades de atendimento</legend>
+              <% for (const item of modalidades) { %>
+                <%- include('partials/cartao-atendimento', {item, nome: 'modalidade_visual', publico: true}) %>
+              <% } %>
+            </fieldset>
+            <button type="button" data-acao-visual="primario" class="btn-agendar-form tipo-continuar" data-avancar="2" disabled>Escolher data e horário</button>
+          <% } else { %>
+            <p class="sem-horario">Não há modalidades disponíveis para agendamento no momento.</p>
+          <% } %>
+        </div>
+
+        <!-- PASSO 2: Calendário -->
+        <div class="passo passo-oculto" id="passo2">
+          <div class="passo-header">
+            <button type="button" data-acao-visual="secundario" class="btn-voltar" data-voltar="1">← Voltar</button>
+            <span class="passo-num">2</span>
+            <h3>Escolha a data e o horário</h3>
+          </div>
+
+          <!-- Calendário mensal -->
+          <div class="calendario">
+            <div class="cal-nav">
+              <button type="button" class="cal-nav-btn" id="calPrev" aria-label="Mês anterior">‹</button>
+              <span class="cal-mes-ano" id="calMesAno" aria-live="polite"></span>
+              <button type="button" class="cal-nav-btn" id="calNext" aria-label="Próximo mês">›</button>
+            </div>
+            <div class="cal-semanas">
+              <span>Dom</span><span>Seg</span><span>Ter</span>
+              <span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+            </div>
+            <div class="cal-dias" id="calDias" role="group" aria-labelledby="calMesAno"></div>
+            <div class="cal-legenda">
+              <span class="leg-disponivel">●</span> Disponível
+              <span class="leg-indisponivel">●</span> Indisponível
+              <span class="leg-selecionado">●</span> Selecionado
+            </div>
+          </div>
+
+          <!-- Horários do dia selecionado -->
+          <p id="agendaAviso" class="sr-only" role="status"></p>
+          <div class="horarios-secao" id="horariosSecao" style="display:none">
+            <h4 class="horarios-titulo" id="horariosTitulo">Horários disponíveis</h4>
+            <div class="horarios-grid" id="horariosGrid">
+              <div class="horarios-loading"><div class="spinner"></div><p>Buscando horários...</p></div>
+            </div>
+          </div>
+        </div>
+
+        <% const opcoesPagamento = {
+             pix: ['Pix', 'Pague pelo aplicativo do seu banco.', 'Continuar para pagamento Pix →'],
+             cartao: ['Cartão de crédito', 'Pagamento seguro pelo Mercado Pago.', '', 'Continuar para pagamento com cartão →'],
+             stripe: ['Cartão de crédito', 'Pagamento seguro pelo Stripe.', '', 'Continuar para pagamento com cartão →'],
+             pix_manual: ['Pix manual', 'Pague pelo aplicativo do seu banco. A confirmação é feita pelo consultório.', '', 'Confirmar agendamento'],
+           };
+        %>
+        <!-- PASSO 3: Pagamento -->
+        <div class="passo passo-oculto" id="passo3">
+          <div class="passo-header">
+            <button type="button" data-acao-visual="secundario" class="btn-voltar" data-voltar="2">← Voltar</button>
+            <span class="passo-num">3</span>
+            <h3>Forma de pagamento</h3>
+          </div>
+          <div class="pix-resumo">
+            <p>Tipo: <strong id="resumoTipo">—</strong></p>
+            <p>Data: <strong id="resumoData">—</strong></p>
+            <p>Horário: <strong id="resumoHorario">—</strong></p>
+            <p>Valor: <strong id="resumoValor" class="resumo-val-destaque">R$ —</strong></p>
+          </div>
+          <fieldset class="pagamento-opcoes">
+            <legend class="sr-only">Forma de pagamento</legend>
+            <% if (meios.length) { %><p>Escolha como deseja pagar seu atendimento.</p><% } %>
+            <% meios.forEach((meio, i) => {
+              const [nome, descricao, nota, acao] = opcoesPagamento[meio]; %>
+              <label class="pagamento-opcao">
+                <% if (meio.startsWith('pix')) { %>
+                  <img src="/img/pix.svg" width="30" height="30" alt="">
+                <% } else { %>
+                  <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                <% } %>
+                <span><strong><%= nome %></strong><span><%= descricao %></span><% if (nota) { %><small><%= nota %></small><% } %></span>
+                <input type="radio" name="metodo_pagamento" value="<%= meio %>" form="agenda-formulario" data-pagamento-acao="<%= acao %>" <%= i === 0 ? 'checked' : '' %> required>
+              </label>
+            <% }); %>
+            <% if (!meios.length) { %><p>Nenhuma forma de pagamento disponível no momento.</p><% } %>
+          </fieldset>
+          <% if (meios.includes('pix_manual')) { %>
+          <div class="pix-qrcode-wrap">
+            <div class="qrcode-loading" id="qrcodeLoading" role="status"><div class="spinner" aria-hidden="true"></div><p>Gerando QR Code...</p></div>
+            <div id="qrcodeArea" style="display:none">
+              <img id="qrcodeImg" src="" alt="QR Code PIX" class="qrcode-img">
+              <p class="qrcode-hint">Escaneie com o app do seu banco</p>
+            </div>
+          </div>
+          <div class="pix-copia-cola">
+            <label for="pixPayload">PIX Copia e Cola:</label>
+            <div class="pix-copia-wrap">
+              <input type="text" id="pixPayload" readonly class="pix-payload-input">
+            <button type="button" class="btn-copiar" id="btnCopiar">Copiar</button>
+            </div>
+            <p class="sr-only" id="pixAviso" role="status"></p>
+          </div>
+          <div class="pix-instrucoes">
+            <strong>Instruções:</strong>
+            <ol>
+              <li>Escaneie o QR Code <strong>ou</strong> copie o código PIX acima</li>
+              <li>Realize o pagamento de <strong id="instrValor">R$ —</strong> no seu banco</li>
+              <li>Tire um print do comprovante</li>
+              <li>Clique em "Confirmar Agendamento" e envie o comprovante</li>
+            </ol>
+          </div>
+          <button type="button" data-acao-visual="primario" class="btn-agendar-form" data-avancar="4">
+            Preencher dados e confirmar →
+          </button>
+          <% } else { %>
+          <button type="button" data-acao-visual="primario" class="btn-agendar-form" data-avancar="4" <%= meios.length ? "" : "disabled" %>>
+            Preencher dados para pagamento →
+          </button>
+          <% } %>
+        </div>
+
+        <!-- PASSO 4: Dados -->
+        <div class="passo passo-oculto" id="passo4">
+          <div class="passo-header">
+            <button type="button" data-acao-visual="secundario" class="btn-voltar" data-voltar="3">← Voltar</button>
+            <span class="passo-num">4</span>
+            <h3>Confirme seus dados</h3>
+          </div>
+          <noscript><style>
+            #agendamentos :is(.agenda-etapas,#passo1,#passo2,#passo3 > :not(.pagamento-opcoes),#passo4 .btn-voltar,#passo4 .passo-num,.form-resumo-final) { display:none !important; }
+            #agendamentos :is(#passo3,#passo4,.agenda-escolha-nativa) { display:block !important; }
+          </style></noscript>
+          <form id="agenda-formulario" action="/agendar" method="POST" enctype="multipart/form-data" class="agend-form">
+            <% if (!modalidades.length) { %><noscript><p>Não há modalidades disponíveis para agendamento no momento.</p></noscript><% } %>
+            <input type="hidden" name="modalidade_revisao" id="modalidadeRevisao">
+            <input type="hidden" name="operacao_agendamento" value="<%= operacaoAgendamento %>">
+            <div class="agenda-escolha-nativa" hidden>
+              <div class="form-grupo"><label for="hiddenTipo">Tipo de atendimento</label>
+                <select id="hiddenTipo" name="tipo_atendimento" required>
+                  <option value="">Selecione</option>
+                  <% for (const item of modalidades) { %>
+                    <option value="<%= item.id %>"><%= item.titulo %></option>
+                  <% } %>
+                </select>
+              </div>
+              <div class="form-grupo-2col">
+                <div class="form-grupo"><label for="hiddenData">Data</label><input type="date" id="hiddenData" name="data_consulta" min="<%= dataHoje %>" <% if(dataLimite){ %>max="<%= dataLimite %>"<% } %> required></div>
+                <div class="form-grupo"><label for="hiddenHorario">Horário (São Paulo)</label><input type="time" id="hiddenHorario" name="horario" required></div>
+              </div>
+              <p>A disponibilidade do horário será verificada ao enviar.</p>
+            </div>
+            <div class="form-grupo"><label for="agendar-nome">Nome completo *</label><input id="agendar-nome" type="text" name="nome" required autocomplete="name" placeholder="Seu nome completo"></div>
+            <div class="form-grupo-2col">
+              <div class="form-grupo"><label for="agendar-email">E-mail *</label><input id="agendar-email" type="email" name="email" required autocomplete="email" inputmode="email" placeholder="seu@email.com"></div>
+              <div class="form-grupo"><label for="agendar-telefone">WhatsApp *</label><input id="agendar-telefone" type="tel" name="telefone" required autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000"></div>
+              <div class="form-grupo"><label><input type="checkbox" name="whatsapp_consentimento" value="1">
+                Aceito receber avisos administrativos desta consulta pelo WhatsApp. A opção é voluntária; posso revogar pelo acompanhamento da consulta ou solicitando ao consultório.</label></div>
+            </div>
+            <% if (meios.includes('pix_manual')) { %>
+            <div class="form-grupo">
+              <label for="agendar-comprovante">Comprovante PIX <span class="label-recomendado">recomendado</span></label>
+              <input id="agendar-comprovante" type="file" name="comprovante" accept="image/*,.pdf">
+              <small>Envie o print ou PDF do comprovante para agilizar a confirmação</small>
+            </div>
+            <% } %>
+            <div class="form-grupo"><label for="agendar-observacao">Observações</label><textarea id="agendar-observacao" name="observacao" rows="3" placeholder="Alguma observação para a consulta?"></textarea></div>
+            <div class="form-resumo-final">
+              <span>Data: <strong id="resumoFinalData">—</strong></span>
+              <span>Horário: <strong id="resumoFinalHora">—</strong></span>
+              <span>Valor: <strong id="resumoFinalValor">R$ —</strong></span>
+            </div>
+            <button type="submit" data-acao-visual="primario" class="btn-agendar-form" <%= modalidades.length && meios.length && !locals.previaVisual ? "" : "disabled" %>>
+              <%= meios.length ? opcoesPagamento[meios[0]][3] : "Pagamento indisponível" %>
+            </button>
+            <button type="button" class="btn btn-secundario" data-acao-visual="secundario" data-novo-agendamento hidden>Iniciar novo agendamento</button>
+          </form>
+        </div>
+
+      </div><!-- /agend-card -->
+
+      <!-- Lateral -->
+      <div class="agend-lateral">
+        <div class="resumo-lateral" id="resumoLateral" style="display:none">
+          <h4>Seu agendamento</h4>
+          <div class="resumo-item"><span>Tipo</span><strong id="rlTipo">—</strong></div>
+          <div class="resumo-item"><span>Data</span><strong id="rlData">—</strong></div>
+          <div class="resumo-item"><span>Horário</span><strong id="rlHorario">—</strong></div>
+          <div class="resumo-item resumo-valor"><span>Valor</span><strong id="rlValor">R$ —</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="agend-duvida">
+      <p>Ficou alguma dúvida? <a href="#contato" data-acao-visual="secundario">Entre em contato →</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ESTATÍSTICAS -->
+<%- include('partials/public-estatisticas') %>
+
+<!-- DEPOIMENTOS -->
+<% if(depoimentos.length){ %>
+<section class="secao secao-light" id="depoimentos">
+  <div class="container">
+    <div class="depo-editorial" <% if (models.depoimentos_modelo !== 'split') { %>data-model="<%= models.depoimentos_modelo %>"<% } %> data-testimonials tabindex="0" aria-label="Depoimentos">
+      <div class="depo-editorial__intro">
+        <p class="secao-kicker">Escuta e cuidado</p>
+        <h2>O que dizem sobre o atendimento</h2>
+        <p>Experiências compartilhadas por quem encontrou espaço para se cuidar.</p>
+        <% if(depoimentos.length > 1){ %>
+        <div class="depo-editorial__navigation" aria-label="Navegação dos depoimentos">
+          <button type="button" data-testimonial-prev aria-label="Depoimento anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <span data-testimonial-status role="status" aria-live="polite">1 / <%= depoimentos.length %></span>
+          <button type="button" data-testimonial-next aria-label="Próximo depoimento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <div class="depo-editorial__progress" aria-hidden="true"><span data-testimonial-progress></span></div>
+        <% } %>
+      </div>
+      <div class="depo-editorial__viewport">
+        <span class="depo-editorial__quote" aria-hidden="true">“</span>
+        <div class="depo-editorial__slides">
+          <% depoimentos.forEach(function(d, index){ %>
+          <article class="depo-editorial__slide" data-testimonial-slide<%= index === 0 ? ' data-active="true"' : '' %>>
+            <div class="depo-estrelas" aria-label="<%= d.estrelas %> de 5 estrelas"><% for(let i=0;i<5;i++){ %><svg class="<%= i<d.estrelas?'estrela-on':'estrela-off'%>" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><% } %></div>
+            <p class="depo-texto"><%= d.texto %></p>
+            <hr class="depo-linha"><strong class="depo-nome"><%= d.nome %></strong>
+          </article>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- CONTATO -->
+<%- include('partials/public-contato') %>
+
+</main>
+<!-- FOOTER -->
+<%- include('partials/public-rodape') %>
+
+<script src="/vendor/gsap/gsap.min.js" defer></script>
+<script src="/js/carousel.js" defer></script>
+<script src="/js/testimonials.js" defer></script>
+<script src="/vendor/gsap/ScrollTrigger.min.js" defer></script>
+<script src="/vendor/gsap/SplitText.min.js" defer></script>
+<script src="/js/motion.js" defer></script>
+<script src="/js/stats-marquee.js" defer></script>
+<% if (locals.previaVisual) { %><script src="/js/previa-visual.js" defer></script><% } else { %><script src="/js/agendamento.js" defer></script><% } %>
+
+<script src="/js/main.js" defer></script>
+</body>
+</html>
